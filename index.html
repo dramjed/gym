@@ -4,462 +4,484 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#EDEFF2">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="U/L Split">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131A24">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تمريني">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>U/L Split — سجل التمرين</title>
+<title>تمريني — سجل التمرين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#EDEFF2;
-  --surface:#FFFFFF;
-  --ink:#10161C;
-  --muted:#69757F;
-  --line:#D6DBE1;
-  --cobalt:#1B4DE4;
-  --teal:#0E7C66;
-  --amber:#9A6B00;
-  --r:10px;
-  --pad:14px;
+  --bg:#131A24;
+  --bg2:#18212D;
+  --card:#1E2836;
+  --card2:#253142;
+  --line:#2F3C50;
+  --ink:#F3F5F8;
+  --soft:#AEB9C8;
+  --mute:#76839A;
+  --fire:#FF7A1A;
+  --fire2:#FF9A4D;
+  --go:#3DDC97;
+  --warn:#FFC83D;
+  --bad:#FF5C6C;
+  --r-lg:22px;
+  --r-md:14px;
+  --r-sm:10px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;background:var(--bg)}
 body{
-  background:var(--paper);
   color:var(--ink);
-  font-family:"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-size:15px;line-height:1.5;
-  padding-bottom:env(safe-area-inset-bottom);
+  font-family:"Readex Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
+  font-size:16px;line-height:1.5;font-weight:400;
+  font-variant-numeric:tabular-nums;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
   -webkit-text-size-adjust:100%;
+  min-height:100vh;
 }
-.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
-/* ---------- shell ---------- */
-header{
-  position:sticky;top:0;z-index:40;background:var(--paper);
-  border-bottom:1px solid var(--line);
-  padding:calc(env(safe-area-inset-top) + 10px) var(--pad) 0;
-}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em}
-.brand .sub{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-nav{display:flex;gap:2px;margin-top:10px}
-nav button{
-  flex:1;background:none;border:0;border-bottom:2px solid transparent;
-  padding:9px 4px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;
-}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cobalt)}
-main{padding:var(--pad) var(--pad) 130px;max-width:640px;margin:0 auto}
-.hidden{display:none !important}
+/* ---------- الرأس ---------- */
+.top{padding:18px 0 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.3px;line-height:1.1}
+.top .sub{color:var(--soft);font-size:14px;margin-top:4px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--soft);white-space:nowrap}
+.wk b{color:var(--ink);font-weight:600}
 
-/* ---------- day chips ---------- */
-.days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-.day{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:11px 12px;text-align:right;cursor:pointer;font:inherit;
-  display:flex;flex-direction:column;gap:2px;
-}
-.day strong{font-size:14px;font-weight:600}
-.day span{font-size:11px;color:var(--muted)}
-.day[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.day.due::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--cobalt);position:absolute}
-
-/* ---------- exercise card ---------- */
-.pairlabel{
-  font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600;
-  margin:18px 2px 6px;display:flex;align-items:center;gap:8px;
-}
-.pairlabel::after{content:"";flex:1;height:1px;background:var(--line)}
-.card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  margin-bottom:8px;overflow:hidden;
-}
-.card.done{border-color:var(--teal)}
-.chead{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 10px}
-.chead .t{flex:1;min-width:0}
-.chead h3{margin:0;font-size:15px;font-weight:600;line-height:1.35}
-.chead .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
-.yt{
-  flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
-  background:var(--surface);display:grid;place-items:center;text-decoration:none;color:var(--muted);
-}
-.yt svg{width:16px;height:16px;display:block}
-
-/* progression pips — the signature readout */
-.pips{display:flex;gap:4px;align-items:center;padding:0 12px 10px}
-.pip{width:100%;height:4px;border-radius:2px;background:var(--line)}
-.pip.hit{background:var(--teal)}
-.pip.part{background:var(--cobalt)}
-.pipnote{font-size:11px;color:var(--muted);white-space:nowrap;padding-inline-start:8px}
-.pipnote.up{color:var(--teal);font-weight:600}
-
-table{width:100%;border-collapse:collapse}
-tbody tr{border-top:1px solid var(--line)}
-td{padding:7px 12px;vertical-align:middle}
-td.n{width:26px;color:var(--muted);font-size:12px}
-td.prev{width:74px;font-size:11.5px;color:var(--muted);text-align:center}
-td.inp{padding:6px 4px}
-input[type=number]{
-  width:100%;min-width:0;font:inherit;font-family:"IBM Plex Mono",monospace;font-size:16px;
-  padding:8px 6px;text-align:center;border:1px solid var(--line);border-radius:8px;
-  background:var(--paper);color:var(--ink);
-  -moz-appearance:textfield;
-}
-input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-input:focus{outline:2px solid var(--cobalt);outline-offset:1px;background:var(--surface)}
-tr.logged input{background:#F2F7F5;border-color:#BFDCD4}
-td.act{width:44px;padding-inline-end:10px}
-.set{border-top:1px solid var(--line);padding:11px 12px 13px}
-.set.logged{background:#F4F9F7}
-.sethead{display:flex;align-items:center;gap:7px;margin-bottom:8px}
-.sethead .lbl{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.set.logged .sethead .lbl{color:#3F7D6E}
-.rowtag{
-  width:44px;flex:none;text-align:center;font-size:9.5px;font-weight:600;
-  letter-spacing:.06em;color:var(--muted);padding-bottom:11px;
-}
-.gbox{
-  width:100%;font-family:"IBM Plex Mono",monospace;font-size:15px;
-  padding:9px 28px 9px 10px;border:1.5px dashed var(--line);border-radius:9px;
-  background:transparent;color:var(--muted);text-align:center;
-}
-.gbox.none{color:#AEB6BE}
-.inline.prev{margin-bottom:7px}
-.inline{display:flex;gap:8px;align-items:flex-end}
-.field{flex:1;min-width:0;position:relative}
-.field>label{
-  display:block;font-size:9.5px;font-weight:600;letter-spacing:.07em;
-  margin:0 0 4px 0;text-transform:uppercase;
-}
-.field.w>label{color:var(--cobalt)}
-.field.r>label{color:var(--teal)}
-.field select{
-  width:100%;font:inherit;font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:500;
-  padding:10px 28px 10px 10px;border:1.5px solid var(--line);border-radius:9px;
-  background:var(--surface);color:var(--ink);
-  -webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;
-}
-.field.w select{border-color:#C3CFF3;background:#F7F9FE}
-.field.r select{border-color:#C2DCD5;background:#F6FBF9}
-.field select:focus{outline:2px solid var(--cobalt);outline-offset:1px}
-.field.r select:focus{outline-color:var(--teal)}
-.field select.empty{color:var(--muted);font-weight:400}
-.chev{
-  position:absolute;inset-inline-start:9px;bottom:14px;width:9px;height:9px;pointer-events:none;
-  border-inline-start:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
-  transform:rotate(-45deg);opacity:.75;
-}
-.suffix{
-  position:absolute;inset-inline-end:10px;bottom:12px;font-size:10px;color:var(--muted);
-  pointer-events:none;font-family:"IBM Plex Sans Arabic",sans-serif;
-}
-.bwtag{
-  flex:1;text-align:center;font-size:12px;color:var(--muted);
-  padding:12px 0;border:1.5px dashed var(--line);border-radius:9px;background:var(--paper);
-}
-.okwrap{flex:none}
-.okwrap .ok{width:44px;height:42px;border-radius:9px;font-size:17px;border:1.5px solid var(--line)}
-.set.logged .ok{background:var(--teal);border-color:var(--teal);color:#fff}
-.mixhint{font-size:10.5px;color:var(--muted);padding:0 12px 9px;line-height:1.5}
-.ok{
-  width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
-  color:var(--muted);font:inherit;font-size:15px;cursor:pointer;display:grid;place-items:center;
-}
-tr.logged .ok{background:var(--teal);border-color:var(--teal);color:#fff}
-.unit{font-size:10px;color:var(--muted);text-align:center;padding:0 4px 4px}
-
-/* ---------- buttons ---------- */
-.btn{
-  display:block;width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--ink);
-  background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;
-}
-.btn.ghost{background:var(--surface);color:var(--ink)}
-.btn.quiet{background:var(--surface);color:var(--muted);border-color:var(--line);font-weight:500}
-.btn+.btn{margin-top:8px}
-
-/* ---------- rest timer ---------- */
-.rest{
-  position:fixed;inset-inline:0;bottom:0;z-index:50;
-  background:var(--ink);color:#fff;
-  padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:12px;
-  transform:translateY(110%);transition:transform .22s ease;
-}
-.rest.on{transform:translateY(0)}
-.rest .big{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;min-width:74px}
-.rest .lbl{flex:1;font-size:12px;opacity:.8;line-height:1.35}
-.rest button{
-  background:none;border:1px solid rgba(255,255,255,.4);color:#fff;
-  border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;
-}
-.restbar{position:absolute;top:0;inset-inline-start:0;height:2px;background:var(--cobalt);transition:width 1s linear}
-
-/* ---------- session bar ---------- */
-.sessionbar{
-  position:fixed;inset-inline:0;bottom:0;z-index:45;background:var(--surface);
+/* ---------- التنقل السفلي ---------- */
+nav.tabs{
+  position:fixed;inset-inline:0;bottom:0;z-index:30;
+  background:rgba(19,26,36,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--line);
-  padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:10px;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-around;
 }
-.sessionbar .st{flex:1;font-size:12px;color:var(--muted);line-height:1.3}
-.sessionbar .st b{display:block;color:var(--ink);font-size:13.5px}
-.sessionbar button{
-  border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;
-  padding:10px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;
-}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11.5px;color:var(--mute);border-radius:12px}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--fire)}
 
-/* ---------- progress ---------- */
-.pick{width:100%;font:inherit;font-size:15px;padding:11px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.stat .v{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600}
-.stat .k{font-size:10.5px;color:var(--muted);margin-top:2px}
-.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px}
-.chartbox h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
-.chartbox p{margin:0 0 10px;font-size:11.5px;color:var(--muted)}
-svg{display:block;width:100%;height:auto;overflow:visible}
-.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:24px 16px;text-align:center;color:var(--muted);font-size:13.5px}
-.vol{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px}
-.vol .nm{width:74px;flex:none}
-.vol .track{flex:1;height:9px;background:var(--paper);border-radius:5px;overflow:hidden}
-.vol .fill{height:100%;background:var(--cobalt)}
-.vol .num{width:26px;text-align:left;font-family:"IBM Plex Mono",monospace;color:var(--muted)}
-.note{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 2px}
-.log{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;font-size:13px}
-.log .d{color:var(--muted);font-size:11.5px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:12px}
-.panel h4{margin:0 0 3px;font-size:14px;font-weight:600}
-.panel .ph{margin:0 0 11px;font-size:11.5px;color:var(--muted);line-height:1.6}
-.flab{display:block;font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--cobalt);margin:9px 0 4px}
-.finp{
-  width:100%;font:inherit;font-family:"IBM Plex Mono",monospace;font-size:13px;
-  padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);
+/* ---------- اختيار اليوم ---------- */
+.days{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px}
+.day{
+  position:relative;text-align:start;padding:16px;border-radius:var(--r-lg);
+  background:var(--card);border:1.5px solid var(--line);min-height:112px;
+  display:flex;flex-direction:column;justify-content:space-between;
 }
-.finp:focus{outline:2px solid var(--cobalt);outline-offset:1px;background:var(--surface)}
-.brow{display:flex;gap:8px;margin-top:11px}
-.brow .btn{margin-top:0}
-.sstate{font-size:11.5px;color:var(--muted);padding:9px 0;line-height:1.6;font-family:"IBM Plex Mono",monospace}
-.sstate.ok{color:var(--teal)} .sstate.bad{color:#B3261E}
-.synced{font-size:10px;color:var(--teal)}
-.unsynced{font-size:10px;color:var(--amber)}
+.day .nm{font-size:22px;font-weight:700;line-height:1.15}
+.day .en{font-size:12.5px;color:var(--mute);direction:ltr;text-align:right}
+.day .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft);margin-top:10px}
+.day.due{border-color:var(--fire);background:linear-gradient(160deg,#2A2219 0%,var(--card) 70%)}
+.day .tag{font-size:12px;font-weight:600;color:#1A0F05;background:var(--fire);border-radius:999px;padding:2px 10px}
+.day[aria-pressed="true"]{border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,122,26,.18)}
+.day:disabled{opacity:.38}
+
+.strip{display:flex;gap:10px;margin:10px 0 4px}
+.chip{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;text-align:start;font-size:13px;color:var(--soft)}
+.chip b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.ring{width:36px;height:36px;flex:none}
+.alert{background:#2B2414;border:1px solid #5A4718;color:#FFE2A0;border-radius:var(--r-md);padding:11px 14px;font-size:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.alert button{background:var(--warn);color:#2B2000;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+
+/* ---------- الزوج ---------- */
+.pair{
+  --pc:var(--fire);
+  margin:18px 0;border-radius:var(--r-lg);
+  border:2px solid color-mix(in srgb,var(--pc) 55%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 9%,var(--bg2)) 0%,var(--bg2) 120px);
+  overflow:hidden;
+}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;gap:10px}
+.phead .pn{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.phead .pn i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--pc);color:#10151C;display:grid;place-items:center;font-size:16px;font-weight:700}
+.round{font-size:13px;font-weight:600;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.round.done{color:var(--go);background:rgba(61,220,151,.13)}
+.phint{padding:0 14px 6px;font-size:12.5px;color:var(--mute)}
+
+.ex{background:var(--card);margin:8px;border-radius:var(--r-md);padding:14px}
+.ex+.ex{margin-top:10px}
+.exh{display:flex;gap:10px;align-items:flex-start}
+.exh .tt{flex:1;min-width:0}
+.exh h3{margin:0;font-size:19px;font-weight:700;line-height:1.25}
+.exh .en{font-size:13px;color:var(--soft);direction:ltr;text-align:right;margin-top:1px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12.5px;color:var(--soft);background:var(--card2);border-radius:999px;padding:3px 10px}
+.pill.opt{color:#1A1405;background:var(--warn);font-weight:600}
+.pill.st{color:#FFE2A0;background:#3A3016}
+.yt{flex:none;width:42px;height:42px;border-radius:12px;background:#3A1E22;color:#FF5C6C;display:grid;place-items:center}
+.yt svg{width:22px;height:22px}
+
+.ctrls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{padding:6px 12px;font-size:13px;border-radius:9px;color:var(--soft);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.seg.fixed{opacity:.75}
+.seg.fixed span{padding:6px 12px;font-size:13px;color:var(--soft)}
+
+.sug{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.sug b{color:var(--ink);font-weight:600}
+.sug.up{color:var(--go)}
+.sug.up b{color:var(--go)}
+
+.set{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.set.logged .sn{background:var(--go);color:#062417}
+.setrow{display:flex;align-items:center;gap:8px}
+.sn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:14px}
+.side{flex:none;width:30px;font-size:12px;color:var(--soft);text-align:center;font-weight:600}
+.prev{font-size:12.5px;color:var(--mute);margin:0 38px 6px 0}
+.prev b{color:var(--soft);font-weight:500}
+.sel{position:relative;flex:1;min-width:0}
+.sel select{
+  width:100%;appearance:none;-webkit-appearance:none;
+  background:var(--bg2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;
+  font-size:18px;font-weight:600;padding:10px 10px 10px 34px;height:50px;direction:ltr;text-align:right;
+}
+.sel select.empty{color:var(--mute);font-weight:400}
+.sel .u{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);pointer-events:none}
+.sel.r{flex:.75}
+.save{flex:none;width:50px;height:50px;border-radius:12px;background:var(--fire);color:#1A0F05;font-size:22px;font-weight:700;display:grid;place-items:center}
+.save.again{background:var(--card2);color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}
+.uni .setrow+.setrow{margin-top:8px}
+.mixnote{margin-top:10px;font-size:12px;color:var(--mute)}
+
+/* ---------- شريط الجلسة ---------- */
+.sbar{
+  position:fixed;inset-inline:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:25;
+  max-width:536px;margin:0 auto;
+  background:#24303F;border:1px solid var(--line);border-radius:18px;
+  padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+.sbar .t{flex:1;min-width:0}
+.sbar .t b{display:block;font-size:15px}
+.sbar .t span{font-size:12.5px;color:var(--soft)}
+.sbar .bar{height:4px;background:var(--bg2);border-radius:4px;margin-top:6px;overflow:hidden}
+.sbar .bar i{display:block;height:100%;background:var(--go);border-radius:4px;transition:width .3s}
+.sbar .fin{background:var(--go);color:#062417;font-weight:700;border-radius:12px;padding:11px 14px;font-size:14px}
+.sbar .x{color:var(--mute);font-size:13px;padding:8px}
+
+/* ---------- مؤقت الراحة ---------- */
+.rest{
+  position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;z-index:40;max-width:536px;margin:0 auto;
+  background:var(--fire);color:#1A0F05;border-radius:18px;padding:10px 14px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);
+  transform:translateY(-140%);transition:transform .3s ease;
+}
+.rest.on{transform:none}
+.rest .tm{font-size:30px;font-weight:700;direction:ltr;min-width:84px}
+.rest .lb{flex:1;font-size:13px;font-weight:500}
+.rest .lb .bar{height:4px;background:rgba(0,0,0,.18);border-radius:4px;margin-top:6px;overflow:hidden}
+.rest .lb .bar i{display:block;height:100%;background:#1A0F05;transition:width 1s linear}
+.rest button{background:rgba(0,0,0,.16);font-weight:600;border-radius:10px;padding:8px 10px;font-size:13px}
+
+/* ---------- عامة ---------- */
+.card{background:var(--card);border-radius:var(--r-lg);padding:16px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:700}
+.card p.d{margin:0 0 12px;color:var(--soft);font-size:13.5px}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;font-weight:600;font-size:15px;background:var(--card2);margin-top:10px}
+.btn.main{background:var(--fire);color:#1A0F05}
+.btn.dang{background:transparent;color:var(--bad);border:1px solid #5A2A30}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld label{display:block;font-size:13px;color:var(--soft);margin:10px 0 6px}
+.fld input,.fld select.plain{
+  width:100%;background:var(--bg2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;
+  font-size:17px;padding:12px;height:50px;
+}
+.fld input[type=number]{direction:ltr;text-align:right}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:22px 8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.stat{background:var(--bg2);border-radius:12px;padding:10px}
+.stat .v{font-size:18px;font-weight:700}
+.stat .k{font-size:11.5px;color:var(--mute)}
+.chart{margin-top:12px}
+.chart h4{margin:0;font-size:14px;font-weight:600}
+.chart svg{width:100%;height:auto;display:block;margin-top:4px}
+.vol{display:grid;grid-template-columns:96px 1fr 54px;gap:10px;align-items:center;font-size:13.5px;margin:8px 0}
+.vol .tr{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.vol .tr i{display:block;height:100%;border-radius:6px}
+.vol .n{text-align:left;color:var(--soft);direction:ltr}
+.log{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.log:first-of-type{border-top:0}
+.log .d{color:var(--mute);font-size:12.5px}
+.ok{color:var(--go)} .no{color:var(--warn)}
+.sstate{font-size:13.5px;color:var(--soft);margin-top:10px;min-height:20px}
+.sstate.ok{color:var(--go)} .sstate.bad{color:var(--bad)}
+.del{color:var(--bad);font-size:13px;padding:4px 8px}
+
+/* ---------- البروتين ---------- */
+.pday{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pday button{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px}
+.pday button:disabled{opacity:.3}
+.pday .lbl{text-align:center;font-weight:600}
+.pday .lbl span{display:block;font-size:12.5px;color:var(--mute);font-weight:400}
+.ptotal{text-align:center;margin:18px 0 6px}
+.ptotal .big{font-size:64px;font-weight:700;line-height:1;direction:ltr}
+.ptotal .big small{font-size:22px;color:var(--soft);font-weight:500}
+.ptotal .st{font-size:14px;color:var(--soft);margin-top:6px}
+.pbar{position:relative;height:16px;background:var(--bg2);border-radius:10px;margin:16px 0 26px}
+.pbar i{position:absolute;inset-block:0;right:0;border-radius:10px;background:var(--fire);transition:width .35s}
+.pbar i.hit{background:var(--go)}
+.pbar .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.5}
+.pbar .ml{position:absolute;top:22px;font-size:11.5px;color:var(--mute);transform:translateX(50%);direction:ltr}
+.padd{display:flex;gap:8px}
+.padd input{flex:1;background:var(--bg2);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;font-size:24px;font-weight:600;padding:0 14px;height:58px;direction:ltr;text-align:right}
+.padd button{width:96px;border-radius:14px;background:var(--fire);color:#1A0F05;font-weight:700;font-size:16px}
+.undo{margin-top:10px;width:100%;padding:12px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--soft);font-size:14px}
+.undo:disabled{opacity:.35}
+.pitems{margin-top:6px}
+.pitems .it{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.pitems .it:first-child{border-top:0}
+.pitems .it span{color:var(--mute);font-size:12.5px}
+
 .toast{
-  position:fixed;bottom:96px;inset-inline:var(--pad);z-index:60;background:var(--ink);color:#fff;
-  padding:11px 14px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(6px);
-  transition:.2s;pointer-events:none;text-align:center;
+  position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:50;white-space:nowrap;
 }
-.toast.on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>U/L Split</h1>
-    <div class="sub mono" id="wk">—</div>
-  </div>
-  <nav role="tablist">
-    <button role="tab" id="tab-today" aria-selected="true" onclick="go('today')">التمرين</button>
-    <button role="tab" id="tab-prog" aria-selected="false" onclick="go('prog')">التقدّم</button>
-    <button role="tab" id="tab-data" aria-selected="false" onclick="go('data')">البيانات</button>
-  </nav>
-</header>
+<div id="rest" class="rest" role="timer" aria-live="polite">
+  <div class="tm" id="restT">1:45</div>
+  <div class="lb">راحة قبل الجولة التالية<div class="bar"><i id="restbar" style="width:100%"></i></div></div>
+  <button onclick="addRest(15)">+15</button>
+  <button onclick="stopRest()">تخطٍّ</button>
+</div>
 
-<main>
-  <!-- ============ TODAY ============ -->
+<main class="wrap">
+
+  <!-- ===== التمرين ===== -->
   <section id="v-today">
+    <div class="top">
+      <div><h1 id="heroT">تمرين اليوم</h1><div class="sub" id="heroS"></div></div>
+      <div class="wk" id="wk"></div>
+    </div>
+    <div id="bodyAlert"></div>
     <div class="days" id="days"></div>
+    <div class="strip" id="strip"></div>
     <div id="workout"></div>
   </section>
 
-  <!-- ============ PROGRESS ============ -->
+  <!-- ===== التقدم ===== -->
   <section id="v-prog" class="hidden">
-    <select class="pick" id="exPick" onchange="drawProgress()"></select>
-    <div id="progBody"></div>
-    <div class="chartbox">
-      <h4>الحجم الأسبوعي لكل عضلة</h4>
-      <p>عدد السِتّات المسجّلة خلال آخر 7 أيام. النطاق المستهدف 8–12.</p>
+    <div class="top"><div><h1>التقدّم</h1><div class="sub">لكل تمرين سجل منفصل حسب الأداة وطريقة الأداء</div></div></div>
+    <div class="card">
+      <div class="fld"><label for="exPick">التمرين</label><select id="exPick" class="plain" onchange="drawProgress()"></select></div>
+      <div id="progBody"></div>
+    </div>
+    <div class="card">
+      <h2>الحجم الأسبوعي</h2>
+      <p class="d">عدد السِتّات لكل عضلة خلال آخر ٧ أيام، مقارنة بهدف الخطة.</p>
       <div id="volBody"></div>
     </div>
   </section>
 
-  <!-- ============ DATA ============ -->
-  <section id="v-data" class="hidden">
-    <div class="panel">
-      <h4>المزامنة مع Google Sheets</h4>
-      <p class="ph">كل جلسة تنتهي تنرسل تلقائيًا للشيت. الرابط والرمز ينحفظان على جوالك فقط.</p>
-      <label class="flab" for="cfgUrl">رابط تطبيق الويب (Apps Script)</label>
-      <input class="finp" id="cfgUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec">
-      <label class="flab" for="cfgKey">الرمز السري</label>
-      <input class="finp" id="cfgKey" type="text" dir="ltr" placeholder="نفس الرمز المكتوب في Code.gs">
-      <div class="brow">
-        <button class="btn ghost" onclick="saveCfg()">حفظ</button>
-        <button class="btn ghost" onclick="testSync()">اختبار الاتصال</button>
+  <!-- ===== الجسم ===== -->
+  <section id="v-body" class="hidden">
+    <div class="top"><div><h1>الوزن والقياسات</h1><div class="sub">سجّل مرة في الأسبوع، صباحًا وقبل الأكل</div></div></div>
+    <div class="card">
+      <div class="row2">
+        <div class="fld"><label for="bDate">التاريخ</label><input id="bDate" type="date"></div>
+        <div class="fld"><label for="bW">الوزن (كجم)</label><input id="bW" type="number" inputmode="decimal" step="0.1" placeholder="—"></div>
+        <div class="fld"><label for="bWaist">الخصر (سم)</label><input id="bWaist" type="number" inputmode="decimal" step="0.1" placeholder="—"></div>
+        <div class="fld"><label for="bArm">الذراع (سم)</label><input id="bArm" type="number" inputmode="decimal" step="0.1" placeholder="—"></div>
+        <div class="fld"><label for="bSh">الكتفان (سم)</label><input id="bSh" type="number" inputmode="decimal" step="0.1" placeholder="—"></div>
       </div>
-      <div id="syncState" class="sstate">—</div>
-      <button class="btn quiet" onclick="syncAll(true)">مزامنة الجلسات غير المرسلة</button>
-      <button class="btn quiet" onclick="restoreFromSheet(true)">استعادة الجلسات من الشيت</button>
+      <button class="btn main" onclick="saveBody()">حفظ القياس</button>
     </div>
+    <div id="bodyCharts"></div>
+    <div class="card"><h2>السجل</h2><div id="bodyList"></div></div>
+  </section>
 
-    <div class="panel">
-      <h4>نسخ يدوية</h4>
-      <p class="ph">لو حبيت تحتفظ بنسخة خارج الشيت.</p>
-      <button class="btn ghost" onclick="exportCSV()">تصدير CSV (لإكسل)</button>
-      <button class="btn ghost" onclick="exportJSON()">تصدير نسخة احتياطية JSON</button>
-      <button class="btn ghost" onclick="document.getElementById('impFile').click()">استيراد نسخة JSON</button>
-      <input type="file" id="impFile" accept=".json,application/json" class="hidden" onchange="importJSON(this)">
+  <!-- ===== البروتين ===== -->
+  <section id="v-prot" class="hidden">
+    <div class="top"><div><h1>البروتين</h1><div class="sub">الهدف اليومي ١٣٠ إلى ١٥٠ غرامًا، واليوم يُقفل الساعة ٥ فجرًا</div></div></div>
+    <div class="card">
+      <div class="pday">
+        <button id="pNext" onclick="shiftPDay(1)" aria-label="اليوم التالي">›</button>
+        <div class="lbl" id="pDayLbl"></div>
+        <button id="pPrev" onclick="shiftPDay(-1)" aria-label="اليوم السابق">‹</button>
+      </div>
+      <div class="ptotal"><div class="big" id="pTotal">0<small> غ</small></div><div class="st" id="pState"></div></div>
+      <div class="pbar" id="pBar"></div>
+      <div class="padd">
+        <input id="pIn" type="number" inputmode="numeric" min="1" max="200" placeholder="غرام" onkeydown="if(event.key==='Enter')addProt()">
+        <button onclick="addProt()">أضف</button>
+      </div>
+      <button class="undo" id="pUndo" onclick="undoProt()">تراجع عن آخر إدخال</button>
+      <div class="pitems" id="pItems"></div>
     </div>
+    <div class="card"><h2>آخر ٧ أيام</h2><div id="pWeek"></div></div>
+  </section>
 
-    <div id="sessions"></div>
-    <button class="btn quiet" style="margin-top:16px" onclick="wipe()">مسح كل السجلات</button>
+  <!-- ===== البيانات ===== -->
+  <section id="v-data" class="hidden">
+    <div class="top"><div><h1>البيانات</h1><div class="sub">المزامنة مع الشيت والنسخ الاحتياطي</div></div></div>
+    <div class="card">
+      <h2>مزامنة الشيت</h2>
+      <p class="d">تُرسل الجلسات والبروتين والقياسات تلقائيًا، وتُسترجع الناقصة عند كل فتح.</p>
+      <div class="fld"><label for="cfgUrl">رابط النشر</label><input id="cfgUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="fld"><label for="cfgKey">الرمز السري</label><input id="cfgKey" type="text" dir="ltr" autocomplete="off"></div>
+      <div class="row2"><button class="btn main" onclick="saveCfg()">حفظ</button><button class="btn" onclick="testSync()">اختبار الاتصال</button></div>
+      <div id="syncState" class="sstate"></div>
+      <button class="btn" onclick="syncAll(true)">إرسال كل ما لم يُرسل</button>
+      <button class="btn" onclick="restoreFromSheet(true)">استرجاع الناقص من الشيت</button>
+    </div>
+    <div class="card">
+      <h2>نسخة احتياطية</h2>
+      <button class="btn" onclick="exportCSV()">تصدير السِتّات ملف جدول</button>
+      <button class="btn" onclick="exportJSON()">تصدير نسخة احتياطية كاملة</button>
+      <button class="btn" onclick="document.getElementById('impFile').click()">استيراد نسخة احتياطية</button>
+      <input id="impFile" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)">
+    </div>
+    <div class="card"><h2>الجلسات المحفوظة</h2><div id="sessions"></div></div>
+    <button class="btn dang" onclick="wipe()">مسح كل السجلات من هذا الجهاز</button>
   </section>
 </main>
 
-<div class="sessionbar hidden" id="sbar">
-  <div class="st"><b id="sbarTitle">—</b><span id="sbarSub">—</span></div>
-  <button onclick="finish()">إنهاء الجلسة</button>
+<div id="sbar" class="sbar hidden">
+  <button class="x" onclick="cancelSession()">إلغاء</button>
+  <div class="t"><b id="sbarT"></b><span id="sbarS"></span><div class="bar"><i id="sbarP" style="width:0"></i></div></div>
+  <button class="fin" onclick="finish()">إنهاء الجلسة</button>
 </div>
 
-<div class="rest" id="rest">
-  <div class="restbar" id="restbar"></div>
-  <div class="big mono" id="restT">1:30</div>
-  <div class="lbl">راحة قبل الزوج التالي<br>الهدف 90–120 ثانية</div>
-  <button onclick="stopRest()">تخطي</button>
-</div>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-today" aria-selected="true" onclick="go('today')">
+    <svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>التمرين</button>
+  <button role="tab" id="tab-prog" aria-selected="false" onclick="go('prog')">
+    <svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>التقدّم</button>
+  <button role="tab" id="tab-body" aria-selected="false" onclick="go('body')">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16v10H4zM8 7v3M12 7v4M16 7v3"/></svg>القياسات</button>
+  <button role="tab" id="tab-prot" aria-selected="false" onclick="go('prot')">
+    <svg viewBox="0 0 24 24"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg>البروتين</button>
+  <button role="tab" id="tab-data" aria-selected="false" onclick="go('data')">
+    <svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 18h14"/></svg>البيانات</button>
+</nav>
 
-<div class="toast" id="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 <script>
 /* ==========================================================
-   البيانات الثابتة — الخطة، الأوزان المتاحة، روابط الشرح
+   العدّة
    ========================================================== */
-
-// درجات الدمبل الأدجستبل — بالأرطال لكل دمبل، مثل ما هي مكتوبة على القرص
-const DB_BASE = [5,7.5,10,12.5,15,17.5,20,22.5,25,30,35,40,45,50,52.5];
-// درجات وسطية تنتج من ضبط كل جهة على رقم مختلف (الناتج = متوسط الرقمين)
-const DB_MIX  = [27.5,32.5,37.5,42.5,47.5];
-const DB_STEPS = [...DB_BASE,...DB_MIX].sort((a,b)=>a-b);
-function mixSides(v){
-  const lo=DB_BASE.filter(x=>x<v).pop(), hi=DB_BASE.find(x=>x>v);
-  return (lo!=null&&hi!=null)?`${lo}+${hi}`:'';
-}
-function isMix(kind,v){ return kind==='db' && DB_MIX.some(x=>Math.abs(x-v)<0.01); }
-// ستاك كتلر: 60 كجم بدرجات 5
-const STACK_STEPS = Array.from({length:12},(_,i)=>(i+1)*5);
 const LB2KG = 0.45359237;
+// الدرجات الأصلية لكل جهة من الدمبل (رطل)
+const DB_BASE = [5,7.5,10,12.5,15,17.5,20,22.5,25,30,35,40,45,50,52.5];
+// كل وزن ممكن للدمبل الواحد = متوسط أي جهتين، مع أقل فرق ممكن بين الجهتين
+const DB_MAP = (()=>{
+  const m = new Map();
+  DB_BASE.forEach((a,i)=>DB_BASE.forEach((b,j)=>{
+    if(j<i) return;
+    const v = Math.round((a+b)/2*100)/100, diff = b-a;
+    const cur = m.get(v);
+    if(!cur || diff<cur.diff) m.set(v,{a,b,diff,adj:j-i<=1});
+  }));
+  return m;
+})();
+const DB_STEPS = [0, ...[...DB_MAP.keys()].sort((x,y)=>x-y)];
+const STACK_STEPS = Array.from({length:13},(_,i)=>i*5); // 0..60
 
-// وحدة العرض حسب نوع المقاومة
-function unitOf(kind){ return kind==='db' ? 'رطل' : 'كجم'; }
-// تحويل موحّد للكيلو — عشان الحجم والقوة المقدّرة تنحسب على مقياس واحد
-function toKg(kind,w){ return kind==='db' ? (w||0)*LB2KG : (w||0); }
-
-function stepsFor(kind){
-  if(kind==='db') return DB_STEPS;
-  if(kind==='stack') return STACK_STEPS;
-  return null; // وزن الجسم
+function stepsFor(tool){ return tool==='db' ? DB_STEPS : STACK_STEPS; }
+function unitOf(tool){ return tool==='db' ? 'رطل' : 'كجم'; }
+function nextStep(tool,w){ return stepsFor(tool).find(x=>x>w+0.001) ?? null; }
+function stepAtOrBelow(tool,v){ const s=stepsFor(tool).filter(x=>x<=v+0.001); return s.length?s[s.length-1]:0; }
+function fmt(v){ if(v==null||isNaN(v)) return '—'; return String(Math.round(v*100)/100); }
+function wLabel(tool,w){
+  if(tool!=='db' || !w) return fmt(w);
+  const c = DB_MAP.get(w);
+  if(!c || c.a===c.b) return fmt(w);
+  return `${fmt(w)}  (${fmt(c.a)}+${fmt(c.b)})`;
 }
-function nextLoad(kind, w){
-  const s = stepsFor(kind); if(!s) return null;
-  return s.find(x => x > w + 0.05) ?? null;
-}
-
-const M = {chest:'صدر',back:'ظهر',delts:'أكتاف',rear:'خلفية كتف',bi:'بايسبس',tri:'ترايسبس',
-           quads:'كواد',hams:'خلفية فخذ',calves:'سمانة',glutes:'ألية',abs:'بطن'};
-
-function ex(id,ar,en,kind,sets,lo,hi,start,muscle,pair){
-  return {id,ar,en,kind,sets,lo,hi,start,muscle,pair,
-    yt:'https://www.youtube.com/results?search_query='+encodeURIComponent(en+' proper form')};
-}
-
-const PLAN = {
-  upperA:{name:'Upper A',ar:'علوي أ',sub:'دفع وسحب أفقي',mins:'~38 د',ex:[
-    ex('u_press','ماشين تشيست برس','machine chest press','stack',3,6,10,45,'chest','A'),
-    ex('u_pull','لات بولداون قبضة واسعة','wide grip lat pulldown','stack',3,8,12,35,'back','A'),
-    ex('u_incl','إنكلاين دمبل برس','incline dumbbell press','db',3,8,12,30,'chest','B'),
-    ex('u_row','سيتد رو','seated cable row','stack',3,10,12,35,'back','B'),
-    ex('u_lat','رفرفة جانبية دمبل','dumbbell lateral raise','db',3,12,15,12.5,'delts','C'),
-    ex('u_rear','رفرفة خلفية دمبل','bent over dumbbell rear delt fly','db',3,15,20,10,'rear','C'),
-    ex('u_bi','مرجحة بايسبس دمبل','dumbbell biceps curl','db',2,10,12,35,'bi','D'),
-    ex('u_tri','ترايسبس بوشداون','triceps cable pushdown','stack',2,10,12,15,'tri','D')
-  ]},
-  lowerA:{name:'Lower A',ar:'سفلي أ',sub:'ميل للكواد',mins:'~27 د',ex:[
-    ex('l_sq','دمبل سكوات','dumbbell squat','db',3,12,15,30,'quads','A'),
-    ex('l_calf','كالف ريز واقف','standing dumbbell calf raise','db',3,15,20,40,'calves','A'),
-    ex('l_ext','ليق إكستنشن','seated leg extension','stack',3,12,15,20,'quads','B'),
-    ex('l_abs','رفع الأرجل','lying leg raise','bw',3,12,15,0,'abs','B'),
-    ex('l_ham','هامسترنغ كيرل','lying hamstring curl','stack',2,12,15,10,'hams','C')
-  ]},
-  upperB:{name:'Upper B',ar:'علوي ب',sub:'دفع وسحب عمودي',mins:'~38 د',ex:[
-    ex('u2_sh','كتف برس دمبل جالس','seated dumbbell shoulder press','db',3,8,12,40,'delts','A'),
-    ex('u2_under','لات بولداون قبضة معكوسة','underhand lat pulldown','stack',3,8,12,30,'back','A'),
-    ex('u2_fly','بك فلاي','pec deck fly machine','stack',3,12,15,15,'chest','B'),
-    ex('u2_row','سيتد رو قبضة ضيقة','close grip seated row','stack',3,10,12,35,'back','B'),
-    ex('u2_lat','رفرفة جانبية دمبل','dumbbell lateral raise','db',3,12,15,12.5,'delts','C'),
-    ex('u2_rear','رفرفة خلفية دمبل','bent over dumbbell rear delt fly','db',3,15,20,10,'rear','C'),
-    ex('u2_ham','مرجحة مطرقة','hammer curl','db',2,10,12,30,'bi','D'),
-    ex('u2_oh','تمديد ترايسبس فوق الرأس','overhead dumbbell triceps extension','db',2,10,12,17.5,'tri','D')
-  ]},
-  lowerB:{name:'Lower B',ar:'سفلي ب',sub:'ميل للهينج',mins:'~27 د',ex:[
-    ex('l2_rdl','رومانيان ديدلفت دمبل','dumbbell romanian deadlift','db',3,10,12,30,'hams','A'),
-    ex('l2_calf','كالف ريز واقف','standing dumbbell calf raise','db',3,15,20,40,'calves','A'),
-    ex('l2_ham','هامسترنغ كيرل','lying hamstring curl','stack',3,12,15,10,'hams','B'),
-    ex('l2_ext','ليق إكستنشن','seated leg extension','stack',3,12,15,20,'quads','B'),
-    ex('l2_hip','هيب ثرست على البنش','dumbbell hip thrust','db',2,12,15,45,'glutes','C')
-  ]}
-};
-const ORDER = ['upperA','lowerA','upperB','lowerB'];
-const PAIRNAME = {A:'الزوج الأول',B:'الزوج الثاني',C:'الزوج الثالث',D:'الزوج الرابع'};
-
+// كيلو لكل أداة واحدة (دمبل واحد أو الستاك)
+function kgOf(tool,w){ return tool==='db' ? (w||0)*LB2KG : (w||0); }
+function e1rm(w,r){ return (!w||!r) ? 0 : w*(1+r/30); }
 
 /* ==========================================================
-   السجل التاريخي — من جلسات مايو 2026 المصوّرة
-   الأوزان: الدمبل بالأرطال (محوّلة)، الجهاز بالكيلو كما هي
+   التمارين — معرّف واحد لكل تمرين أينما ظهر
+   uni: 'no' دائمًا معًا · 'opt' اختيار · 'always' دائمًا جهة واحدة
    ========================================================== */
-const SEED=[
- {day:'lowerA', date:'2026-05-18T18:21:00', mins:54, entries:{
-    l_sq:  [{w:10,r:13},{w:10,r:15},{w:15,r:12}],          // جوبلت سكوات
-    l_ext: [{w:25,r:10},{w:25,r:7},{w:25,r:8}],
-    l_calf:[{w:30,r:30},{w:30,r:25},{w:30,r:15}]
- }},
- {day:'upperB', date:'2026-05-19T18:00:00', mins:71, entries:{
-    u2_row:  [{w:40,r:12},{w:40,r:8},{w:40,r:8}],          // سيتد رو
-    u2_fly:  [{w:20,r:9},{w:15,r:12},{w:15,r:8}],
-    u2_under:[{w:35,r:10},{w:35,r:6},{w:35,r:7}],
-    u2_ham:  [{w:40,r:8},{w:40,r:8}],                      // هامر كيرل 18.1كجم
-    u2_oh:   [{w:17.5,r:13},{w:22.5,r:7}]                  // تقريب لأقرب درجة قرص
- }},
- {day:'upperA', date:'2026-05-22T20:32:00', mins:75, entries:{
-    u_row:  [{w:40,r:11},{w:40,r:10},{w:40,r:11}],
-    u_press:[{w:45,r:13},{w:50,r:6},{w:50,r:7}],
-    u_pull: [{w:40,r:7},{w:40,r:6},{w:40,r:6}],
-    u2_sh:  [{w:40,r:12},{w:50,r:9},{w:50,r:7}],           // كتف برس 18/22.7كجم
-    u_bi:   [{w:45,r:8},{w:45,r:6}],                       // مرجحة متبادلة 20.4كجم
-    u_tri:  [null,{w:15,r:9}]                              // السِت الأول ما تسجّل
- }},
- {day:'lowerB', date:'2026-05-23T15:26:00', mins:58, entries:{
-    l2_rdl: [{w:30,r:8},{w:30,r:9},{w:30,r:5}],
-    l2_ext: [{w:20,r:11},{w:20,r:11},{w:20,r:11}],
-    l2_calf:[{w:50,r:25},{w:50,r:20},{w:50,r:16}]
- }}
-].map(x=>({...x, end:x.date, seeded:true, synced:false}));
+const M = {chest:'صدر',back:'ظهر',delts:'أكتاف جانبية',rear:'أكتاف خلفية',bi:'بايسبس',tri:'ترايسبس',
+           fore:'ساعد',quads:'فخذ أمامي',hams:'فخذ خلفي',calves:'سمانة'};
 
-const STALE_DAYS=21;
+const EX = {
+  chest_press:   {m:'chest', uni:'no',  tools:{stack:['ماشين تشيست برس','Machine Chest Press'], db:['دمبل بنش برس','Dumbbell Bench Press']}},
+  seated_row:    {m:'back',  uni:'opt', tools:{stack:['سحب جالس','Seated Cable Row'], db:['سحب دمبل منحنيًا','Dumbbell Row']}},
+  wide_pulldown: {m:'back',  uni:'no',  tools:{stack:['لات بولداون قبضة واسعة','Wide-Grip Lat Pulldown']}},
+  lateral_raise: {m:'delts', uni:'opt', tools:{db:['رفرفة جانبية دمبل','Dumbbell Lateral Raise'], stack:['رفرفة جانبية كيبل سفلي','Cable Lateral Raise']}},
+  leg_ext:       {m:'quads', uni:'no',  tools:{stack:['ليق إكستنشن','Leg Extension']}},
+  ham_curl:      {m:'hams',  uni:'always', tools:{stack:['هامسترنغ كيرل بساق واحدة','Single-Leg Hamstring Curl']}},
+  db_squat:      {m:'quads', uni:'no',  tools:{db:['قرفصاء بالدمبل','Dumbbell Squat']}},
+  face_pull:     {m:'rear',  uni:'no',  tools:{stack:['فيس بُل جالسًا','Seated Cable Face Pull']}},
+  bi_curl:       {m:'bi',    uni:'opt', tools:{db:['بايسبس كيرل دمبل','Dumbbell Biceps Curl']}},
+  pushdown:      {m:'tri',   uni:'no',  tools:{stack:['ترايسبس بوشداون','Triceps Pushdown']}},
+  calf:          {m:'calves',uni:'no',  tools:{db:['كالف ريز واقف بالدمبل','Standing Dumbbell Calf Raise']}},
+  incline:       {m:'chest', uni:'no',  tools:{db:['إنكلاين دمبل برس','Incline Dumbbell Press']}},
+  close_pulldown:{m:'back',  uni:'no',  tools:{stack:['لات بولداون قبضة ضيقة','Close-Grip V-Bar Lat Pulldown']}},
+  pec_deck:      {m:'chest', uni:'no',  tools:{stack:['بك فلاي','Pec Deck Fly']}},
+  wrist_curl:    {m:'fore',  uni:'opt', tools:{db:['ثني الرسغ بالدمبل','Dumbbell Wrist Curl']}},
+  hammer:        {m:'bi',    uni:'opt', tools:{db:['مرجحة مطرقة','Hammer Curl']}},
+  oh_ext:        {m:'tri',   uni:'no',  tools:{stack:['تمديد ترايسبس كيبل فوق الرأس','Overhead Cable Triceps Extension']}}
+};
+const TOOLNAME = {stack:'جهاز', db:'دمبل'};
+
+function s(id,sets,lo,hi,opt){ return {id,sets,lo,hi,opt:!!opt}; }
+const DAYS = {
+  full:{ar:'جسم كامل', en:'Full Body', mins:'نحو ٥٠ دقيقة', pairs:[
+    [s('chest_press',3,8,12), s('seated_row',3,8,12)],
+    [s('wide_pulldown',3,8,12), s('lateral_raise',3,12,15)],
+    [s('leg_ext',3,10,15), s('ham_curl',3,10,15)],
+    [s('db_squat',3,8,12), s('face_pull',2,12,15)],
+    [s('bi_curl',2,10,12), s('pushdown',2,10,12)],
+    [s('calf',3,15,20,true)]
+  ]},
+  upper:{ar:'علوي', en:'Upper Body', mins:'نحو ٤٠ دقيقة', pairs:[
+    [s('incline',3,8,12), s('close_pulldown',3,8,12)],
+    [s('pec_deck',3,10,15), s('wrist_curl',2,12,15)],
+    [s('lateral_raise',3,12,15), s('face_pull',3,12,15)],
+    [s('hammer',3,10,12), s('oh_ext',3,10,12)]
+  ]}
+};
+const CYCLE = ['full','upper','full'];
+const PAIRCOL = ['#FF7A1A','#2EC4E6','#B7E43A','#A98BFF','#FF5C8A','#FFC83D'];
+const PLAN_V = 'v2';
+const STALE_DAYS = 21;
+const REST_SEC = 105;
+const P_MIN = 130, P_MAX = 150, P_CUTOFF_H = 5;
+
+// هدف السِتّات الأسبوعي لكل عضلة من الخطة
+const TARGET = (()=>{
+  const t={}, opt={};
+  CYCLE.forEach(d=>DAYS[d].pairs.flat().forEach(sl=>{
+    const m=EX[sl.id].m;
+    if(sl.opt) opt[m]=(opt[m]||0)+sl.sets; else t[m]=(t[m]||0)+sl.sets;
+  }));
+  return {t,opt};
+})();
 
 /* ==========================================================
    التخزين
    ========================================================== */
-const KEY='ulsplit:v1';
-let DB = {sessions:[], active:null, cfg:{url:'',key:''}};
+const KEY='tamrini:v2', OLDKEY='ulsplit:v1';
+let DB = null;
 let memoryOnly = false;
+function blank(){ return {v:2, sessions:[], active:null, cfg:{url:'',key:''}, choices:{}, protein:{}, body:[]}; }
 
-// طبقة تخزين تشتغل داخل كلود وخارجه
 const store = {
   async get(k){
-    if(window.storage){ try{ const r=await window.storage.get(k); return r&&r.value?r.value:null; }catch(e){} }
+    if(window.storage){ try{ const r=await window.storage.get(k); if(r&&r.value) return r.value; }catch(e){} }
     try{ return localStorage.getItem(k); }catch(e){ return null; }
   },
   async set(k,v){
@@ -469,645 +491,756 @@ const store = {
     return ok;
   }
 };
-
 async function load(){
+  DB = blank();
   const raw = await store.get(KEY);
-  if(raw){ try{ DB = JSON.parse(raw); }catch(e){} }
-  if(!DB.sessions) DB.sessions=[];
-  if(!DB.cfg) DB.cfg={url:'',key:''};
-  const probe = await store.set('__probe','1');
-  if(!probe) memoryOnly = true;
+  if(raw){ try{ DB = Object.assign(blank(), JSON.parse(raw)); }catch(e){} }
+  else{
+    // النسخة القديمة: نأخذ إعدادات المزامنة فقط ونتجاهل السجل القديم
+    const old = await store.get(OLDKEY);
+    if(old){ try{ const o=JSON.parse(old); if(o.cfg) DB.cfg=o.cfg; }catch(e){} }
+  }
+  const ok = await store.set('__probe','1');
+  if(!ok) memoryOnly = true;
+  save();
 }
 let saveTimer=null;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    const ok = await store.set(KEY, JSON.stringify(DB));
-    if(!ok) memoryOnly=true;
-  },250);
+  saveTimer=setTimeout(async()=>{ if(!(await store.set(KEY, JSON.stringify(DB)))) memoryOnly=true; },200);
 }
 
 /* ==========================================================
    مساعدات
    ========================================================== */
-const $=s=>document.querySelector(s);
-const allEx = Object.values(PLAN).flatMap(d=>d.ex);
-function exById(id){ return allEx.find(e=>e.id===id); }
-function fmtW(w,kind){
-  if(kind==='bw'||w===0||w==null) return '—';
-  return (Math.round(w*10)/10).toString().replace(/\.0$/,'');
-}
-function e1rm(w,r){ return w<=0?0:w*(1+r/30); }
+const $=q=>document.querySelector(q);
+const AR_NUM = new Intl.NumberFormat('en-US');
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2000); }
 function dstr(iso){
   const d=new Date(iso);
-  return d.toLocaleDateString('ar-SA-u-nu-latn',{day:'2-digit',month:'2-digit'})+' · '+
+  return d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{weekday:'short',day:'numeric',month:'numeric'})+'، '+
          d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:false});
 }
-function toast(msg){
-  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
-  setTimeout(()=>t.classList.remove('on'),1900);
+function dshort(iso){ return new Date(iso).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'numeric'}); }
+function choice(id){
+  const e=EX[id], tools=Object.keys(e.tools);
+  const c=DB.choices[id]||{};
+  const tool = tools.includes(c.tool)?c.tool:tools[0];
+  const mode = e.uni==='always' ? 'u' : (e.uni==='no' ? 'b' : (c.mode==='u'?'u':'b'));
+  return {tool,mode};
 }
-// آخر أداء مسجّل لتمرين معيّن (من جلسة مكتملة سابقة)
-function lastPerfDate(exId){
-  for(let i=DB.sessions.length-1;i>=0;i--){
-    const e=DB.sessions[i].entries[exId];
-    if(e && e.some(s=>s && s.r>0)) return new Date(DB.sessions[i].date).getTime();
-  }
-  return null;
-}
-// هل مرّ وقت طويل على آخر مرة سوّى فيها التمرين؟
-function isStale(exId){
-  const t=lastPerfDate(exId);
-  return t!=null && (Date.now()-t)/864e5 > STALE_DAYS;
-}
-function lastPerf(exId){
-  for(let i=DB.sessions.length-1;i>=0;i--){
-    const e=DB.sessions[i].entries[exId];
-    if(e && e.some(s=>s && s.r>0)) return e;
-  }
-  return null;
-}
-// الوزن المقترح: آخر وزن، ويترقّى لو كل السِتّات وصلت السقف
-function suggest(x){
-  const p=lastPerf(x.id);
-  if(!p) return x.start;
-  if(isStale(x.id)) return x.start;   // رجوع بعد انقطاع — نبدأ من الوزن المخفّض
-  const done=p.filter(s=>s&&s.r>0);
-  if(!done.length) return x.start;
-  const w=Math.max(...done.map(s=>s.w||0));
-  const allHit = done.length>=x.sets && done.every(s=>s.r>=x.hi);
-  if(allHit){ const n=nextLoad(x.kind,w); if(n) return n; }
-  return w;
-}
+function vkOf(id,tool,mode){ return `${id}|${tool}|${mode}`; }
+function parseVk(vk){ const [id,tool,mode]=vk.split('|'); return {id,tool,mode}; }
+function nameOf(id,tool){ return EX[id].tools[tool] || Object.values(EX[id].tools)[0]; }
+function sidesOf(mode){ return mode==='u'?['R','L']:['B']; }
+const SIDEAR = {R:'يمين',L:'يسار'};
+function sidePart(st,side){ if(!st) return null; return side==='B' ? st : st[side]; }
+function isSetDone(st,mode){ return sidesOf(mode).every(sd=>{ const p=sidePart(st,sd); return p && p.r!=null; }); }
+function ytUrl(en){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(en+' proper form'); }
 
 /* ==========================================================
-   الواجهة — اليوم
+   السجل والاقتراح
    ========================================================== */
-let currentDay = null;
-
-function nextDue(){
-  if(!DB.sessions.length) return 'upperA';
-  const last = DB.sessions[DB.sessions.length-1].day;
-  return ORDER[(ORDER.indexOf(last)+1) % ORDER.length];
-}
-
-function renderDays(){
-  const due = nextDue();
-  $('#days').innerHTML = ORDER.map(k=>{
-    const d=PLAN[k];
-    const sel = currentDay===k;
-    return `<button class="day" aria-pressed="${sel}" onclick="pickDay('${k}')">
-      <strong>${d.ar}${k===due?' ·':''}</strong>
-      <span>${d.sub} · ${d.mins} · ${d.ex.reduce((a,b)=>a+b.sets,0)} سِت</span>
-    </button>`;
-  }).join('');
-}
-
-function pickDay(k){
-  if(DB.active && DB.active.day!==k && Object.keys(DB.active.entries).length){
-    if(!confirm('عندك جلسة شغالة في يوم ثاني. تبي تتركها؟')) return;
+function lastPerf(vk){
+  for(let i=DB.sessions.length-1;i>=0;i--){
+    const a=DB.sessions[i].entries[vk];
+    if(a && a.some(Boolean)) return {sets:a, date:DB.sessions[i].date};
   }
-  currentDay=k;
-  if(!DB.active || DB.active.day!==k){
-    DB.active={day:k, start:new Date().toISOString(), entries:{}};
-    save();
-  }
-  renderDays(); renderWorkout();
+  return null;
 }
-
-function repOptions(x,cur){
-  const lo=Math.max(1,x.lo-4), hi=x.hi+10;
-  let out=`<option value="" ${cur?'':'selected'} disabled>\u2013</option>`;
-  for(let v=lo;v<=hi;v++){
-    const inRange = v>=x.lo && v<=x.hi;
-    out+=`<option value="${v}"${cur===v?' selected':''}>${v}${v===x.hi?' \u25B2':(inRange?'':'')}</option>`;
-  }
+function suggest(vk, slot){
+  const {tool,mode}=parseVk(vk);
+  const p=lastPerf(vk);
+  const out={w:{}, up:false, stale:false, first:!p};
+  if(!p){ sidesOf(mode).forEach(sd=>out.w[sd]=null); return out; }
+  const days=(Date.now()-new Date(p.date).getTime())/864e5;
+  out.stale = days>STALE_DAYS;
+  const per = {};
+  sidesOf(mode).forEach(sd=>{ per[sd]=p.sets.map(st=>sidePart(st,sd)).filter(x=>x&&x.r!=null); });
+  // الترقية فقط إذا بلغت كل الجهات السقف في كل السِتّات (الجهة الأضعف تحكم)
+  const allHit = sidesOf(mode).every(sd=>per[sd].length>=slot.sets && per[sd].every(x=>x.r>=slot.hi));
+  sidesOf(mode).forEach(sd=>{
+    const list=per[sd];
+    const w = list.length ? Math.max(...list.map(x=>x.w||0)) : null;
+    if(w==null){ out.w[sd]=null; return; }
+    if(out.stale){ out.w[sd]=stepAtOrBelow(tool,w*0.9); return; }
+    if(allHit){ const n=nextStep(tool,w); out.w[sd]= n!=null?n:w; if(n!=null) out.up=true; return; }
+    out.w[sd]=w;
+  });
   return out;
 }
 
-function optionsFor(x,cur){
-  const steps=stepsFor(x.kind)||[];
-  const list=steps.slice();
-  if(cur!=null && !list.some(v=>Math.abs(v-cur)<0.01)){ list.push(cur); list.sort((a,b)=>a-b); }
-  return list.map(v=>{
-    const sel = cur!=null && Math.abs(v-cur)<0.01 ? ' selected' : '';
-    const tag = isMix(x.kind,v) ? ` \u00B7 ${mixSides(v)}` : '';
-    return `<option value="${v}"${sel}>${fmtW(v,x.kind)}${tag}</option>`;
-  }).join('');
+/* ==========================================================
+   ترتيب الأيام
+   ========================================================== */
+function nextPos(){
+  const last=DB.sessions[DB.sessions.length-1];
+  if(!last || last.pos==null) return 0;
+  return (last.pos+1)%CYCLE.length;
+}
+function posFor(day){
+  const n=nextPos();
+  if(CYCLE[n]===day) return n;
+  return day==='upper'?1:0;
+}
+function weekCount(){
+  const since=Date.now()-7*864e5;
+  return DB.sessions.filter(s=>new Date(s.date).getTime()>=since).length;
 }
 
-function renderWorkout(){
-  if(!currentDay){ $('#workout').innerHTML=''; $('#sbar').classList.add('hidden'); return; }
-  const d=PLAN[currentDay];
-  const A=DB.active||{entries:{}};
-  let html='', lastPair=null;
+/* ==========================================================
+   الشاشة الرئيسية
+   ========================================================== */
+function renderHome(){
+  const A=DB.active, due=CYCLE[nextPos()];
+  $('#wk').innerHTML=`<b>${weekCount()}</b> من ٣ هذا الأسبوع`;
+  if(A){
+    $('#heroT').textContent=DAYS[A.day].ar;
+    $('#heroS').textContent='الجلسة جارية منذ '+new Date(A.start).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:false});
+  }else{
+    $('#heroT').textContent='التالي: '+DAYS[due].ar;
+    $('#heroS').textContent='الدورة: جسم كامل، ثم علوي، ثم جسم كامل';
+  }
+  $('#days').innerHTML=Object.keys(DAYS).map(k=>{
+    const d=DAYS[k], n=d.pairs.flat().filter(x=>!x.opt).length;
+    const sel=A&&A.day===k, dis=A&&!sel;
+    return `<button class="day ${!A&&k===due?'due':''}" aria-pressed="${!!sel}" ${dis?'disabled':''} onclick="pickDay('${k}')">
+      <div><div class="nm">${d.ar}</div><div class="en">${d.en}</div></div>
+      <div class="ft"><span>${n} تمارين، ${d.mins}</span>${sel?'<span class="tag">جارية</span>':(!A&&k===due?'<span class="tag">التالي</span>':'')}</div>
+    </button>`;
+  }).join('');
+  // تنبيه القياسات
+  const lb=DB.body.length?DB.body.reduce((a,b)=>a.date>b.date?a:b):null;
+  const gap=lb?(Date.now()-new Date(lb.date+'T12:00').getTime())/864e5:999;
+  $('#bodyAlert').innerHTML = gap>7 && !A
+    ? `<div class="alert"><span>${lb?'مرّ أكثر من أسبوع على آخر قياس':'لم تسجّل وزنك وقياساتك بعد'}</span><button onclick="go('body')">سجّل الآن</button></div>` : '';
+  // شريحة البروتين
+  const pt=protTotal(pdayKey());
+  $('#strip').innerHTML = A ? '' : `<button class="chip" onclick="go('prot')">${ringSvg(pt/P_MIN)}<div>بروتين اليوم<b class="num">${pt} / ${P_MIN} غ</b></div></button>`;
+  renderWorkout();
+}
+function ringSvg(f){
+  f=Math.max(0,Math.min(1,f)); const r=15, c=2*Math.PI*r;
+  return `<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="none" stroke="#2F3C50" stroke-width="5"/>
+    <circle cx="18" cy="18" r="${r}" fill="none" stroke="${f>=1?'#3DDC97':'#FF7A1A'}" stroke-width="5" stroke-linecap="round"
+      stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`;
+}
 
-  d.ex.forEach(x=>{
-    if(x.pair!==lastPair){
-      lastPair=x.pair;
-      const mates=d.ex.filter(e=>e.pair===x.pair);
-      html+=`<div class="pairlabel">${PAIRNAME[x.pair]||''} ${mates.length>1?'\u2014 بدّل بينهما ثم ارتح 90\u2013120 ث':'\u2014 سِتّات مستقلة'}</div>`;
-    }
-    const logged = A.entries[x.id]||[];
-    const prev = lastPerf(x.id);
-    const sug = suggest(x);
-    const hits = logged.filter(s=>s&&s.r>=x.hi).length;
-    const anyLog = logged.filter(s=>s&&s.r>0).length;
-    const ready = anyLog>=x.sets && hits>=x.sets;
-    const nl = nextLoad(x.kind,sug);
-    const u = unitOf(x.kind);
+function pickDay(k){
+  if(DB.active){ if(DB.active.day===k) return; return; }
+  DB.active={day:k, start:new Date().toISOString(), pos:posFor(k), entries:{}};
+  save(); renderHome(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelSession(){
+  const A=DB.active; if(!A) return;
+  const any=Object.values(A.entries).some(a=>a&&a.some(Boolean));
+  if(any && !confirm('إلغاء الجلسة يحذف كل ما سجّلته فيها. هل تريد الإلغاء؟')) return;
+  DB.active=null; stopRest(); save(); renderHome();
+}
 
-    let sets='';
-    for(let i=0;i<x.sets;i++){
-      const s0=logged[i]||{};
-      const on = s0.r>0;
-      const p = (prev && prev[i] && prev[i].r>0) ? prev[i] : null;
-      const wField = x.kind==='bw'
-        ? `<div class="bwtag">وزن الجسم</div>`
-        : `<div class="field w">
-             <select id="w_${x.id}_${i}" aria-label="الوزن">${optionsFor(x, on?s0.w:sug)}</select>
-             <span class="chev"></span><span class="suffix">${u}</span>
-           </div>`;
-      const gW = x.kind==='bw'
-        ? `<div class="field ghost w"><label>الوزن</label><div class="gbox none">وزن الجسم</div></div>`
-        : `<div class="field ghost w">
-             <label>الوزن</label>
-             <div class="gbox ${p?'':'none'}">${p?fmtW(p.w,x.kind):'\u2014'}</div>
-             <span class="suffix">${u}</span>
-           </div>`;
-      sets += `<div class="set ${on?'logged':''}">
-        <div class="sethead"><span class="badge">${i+1}</span><span class="lbl">سِت ${i+1}</span></div>
-        <div class="inline prev">
-          ${gW}
-          <div class="field ghost r">
-            <label>التكرارات</label>
-            <div class="gbox ${p?'':'none'}">${p?p.r:'\u2014'}</div>
-            <span class="suffix">عدّة</span>
-          </div>
-          <div class="rowtag">سابق</div>
-        </div>
-        <div class="inline">
-          ${wField}
-          <div class="field r">
-            <select id="r_${x.id}_${i}" class="${on?'':'empty'}" aria-label="التكرارات">${repOptions(x, on?s0.r:null)}</select>
-            <span class="chev"></span><span class="suffix">عدّة</span>
-          </div>
-          <div class="okwrap">
-            <button class="ok" onclick="logSet('${x.id}',${i})" aria-label="حفظ السِت ${i+1}">\u2713</button>
-          </div>
-        </div>      </div>`;
-    }
-
-    let pips='';
-    for(let i=0;i<x.sets;i++){
-      const s0=logged[i]||{};
-      const c = s0.r>=x.hi ? 'hit' : (s0.r>0 ? 'part' : '');
-      pips+=`<div class="pip ${c}"></div>`;
-    }
-    const note = ready && nl
-      ? `<span class="pipnote up">ارفع إلى ${fmtW(nl,x.kind)} ${u}</span>`
-      : `<span class="pipnote">${hits}/${x.sets} وصلت ${x.hi}</span>`;
-
-    const hint = x.kind==='db'
-      ? `<div class="mixhint">الأرقام المزدوجة مثل 30+35 تعني: اضبط جهة على الأول والثانية على الثاني.</div>` : '';
-
-    html+=`<div class="card ${anyLog>=x.sets?'done':''}">
-      <div class="chead">
-        <div class="t">
-          <h3>${x.ar}</h3>
-          <div class="meta mono"><span dir="ltr">${x.sets} \u00D7 ${x.lo}\u2013${x.hi}</span> \u00B7 ${M[x.muscle]} \u00B7 ${x.kind==='bw'?'وزن الجسم':fmtW(sug,x.kind)+' '+u}${isStale(x.id)?' \u00B7 بعد انقطاع':''}</div>
-        </div>
-        <a class="yt" href="${x.yt}" target="_blank" rel="noopener" aria-label="شرح ${x.ar} على يوتيوب">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>
-        </a>
-      </div>
-      <div class="pips">${pips}${note}</div>
-      ${sets}
-      ${hint}
-    </div>`;
+/* ---------- قوائم الاختيار ---------- */
+function weightOptions(tool,val){
+  const has = val!=null && !isNaN(val);
+  let h=`<option value="" ${has?'':'selected'}>اختر</option>`;
+  stepsFor(tool).forEach(v=>{
+    const sel = has && Math.abs(v-val)<0.001;
+    h+=`<option value="${v}" ${sel?'selected':''}>${wLabel(tool,v)}</option>`;
   });
+  return h;
+}
+function repOptions(slot,val){
+  const has = val!=null;
+  let h=`<option value="" ${has?'':'selected'}>العدّات</option>`;
+  for(let r=0;r<=slot.hi+3;r++){
+    h+=`<option value="${r}" ${has&&val===r?'selected':''}>${r}${r>slot.hi?' ▲':''}</option>`;
+  }
+  return h;
+}
 
+/* ---------- الجلسة ---------- */
+function renderWorkout(){
+  const A=DB.active;
+  if(!A){ $('#workout').innerHTML=''; $('#sbar').classList.add('hidden'); return; }
+  const d=DAYS[A.day];
+  let html='';
+  d.pairs.forEach((pair,pi)=>{
+    const col=PAIRCOL[pi%PAIRCOL.length];
+    const maxSets=Math.max(...pair.map(x=>x.sets));
+    let doneRounds=0;
+    for(let i=0;i<maxSets;i++){
+      if(pair.every(sl=>{ if(i>=sl.sets) return true; const c=choice(sl.id); return isSetDone((A.entries[vkOf(sl.id,c.tool,c.mode)]||[])[i],c.mode); })) doneRounds++; else break;
+    }
+    const roundTxt = doneRounds>=maxSets ? 'اكتمل الزوج ✓' : `الجولة ${doneRounds+1} من ${maxSets}`;
+    const solo = pair.length===1;
+    html+=`<section class="pair" style="--pc:${col}">
+      <div class="phead"><div class="pn"><i>${pi+1}</i>${solo?(pair[0].opt?'تمرين اختياري':'تمرين منفرد'):'الزوج '+(pi+1)}</div>
+        <span class="round ${doneRounds>=maxSets?'done':''}">${roundTxt}</span></div>
+      <div class="phint">${solo?'سِتّات مستقلة مع راحة بينها':'سِت من الأول، ثم فورًا سِت من الثاني، ثم راحة ٩٠ إلى ١٢٠ ثانية'}</div>
+      ${pair.map(sl=>exHtml(sl,A)).join('')}
+    </section>`;
+  });
   $('#workout').innerHTML=html;
   updateBar();
 }
 
-function logSet(exId,i){
-  const x=exById(exId);
-  const A=DB.active; if(!A) return;
-  const rEl=$('#r_'+exId+'_'+i);
-  const r=parseInt(rEl && rEl.value,10);
-  if(!r||r<1){ if(rEl&&rEl.focus) rEl.focus(); toast('اختر عدد التكرارات'); return; }
-  let w=0;
-  if(x.kind!=='bw'){
-    const wEl=$('#w_'+exId+'_'+i);
-    w = parseFloat(wEl && wEl.value);
-    if(isNaN(w)) w = suggest(x);
+function exHtml(sl,A){
+  const e=EX[sl.id], c=choice(sl.id), vk=vkOf(sl.id,c.tool,c.mode);
+  const [ar,en]=nameOf(sl.id,c.tool);
+  const logged=A.entries[vk]||[];
+  const prev=lastPerf(vk);
+  const sg=suggest(vk,sl);
+  const u=unitOf(c.tool);
+  const tools=Object.keys(e.tools);
+
+  let ctr='';
+  if(tools.length>1){
+    ctr+=`<div class="seg" role="group" aria-label="الأداة">${tools.map(t=>`<button aria-pressed="${t===c.tool}" onclick="setChoice('${sl.id}','tool','${t}')">${TOOLNAME[t]}</button>`).join('')}</div>`;
+  }else ctr+=`<div class="seg fixed"><span>${TOOLNAME[c.tool]}</span></div>`;
+  if(e.uni==='opt'){
+    ctr+=`<div class="seg" role="group" aria-label="طريقة الأداء"><button aria-pressed="${c.mode==='b'}" onclick="setChoice('${sl.id}','mode','b')">معًا</button><button aria-pressed="${c.mode==='u'}" onclick="setChoice('${sl.id}','mode','u')">كل جهة</button></div>`;
+  }else ctr+=`<div class="seg fixed"><span>${c.mode==='u'?'كل جهة منفردة':'الجهتان معًا'}</span></div>`;
+
+  let sugTxt;
+  const sw=Object.values(sg.w);
+  if(sg.first) sugTxt=`<div class="sug">أول مرة بهذه الطريقة: اختر وزنًا تؤدي به ${sl.lo} عدّات بإتقان</div>`;
+  else{
+    const wt = c.mode==='u' && sg.w.R!==sg.w.L ? `يمين ${fmt(sg.w.R)}، يسار ${fmt(sg.w.L)}` : fmt(sw[0]);
+    if(sg.stale) sugTxt=`<div class="sug">بعد الانقطاع ابدأ بـ <b class="num">${wt}</b> ${u}</div>`;
+    else if(sg.up) sugTxt=`<div class="sug up">بلغت السقف آخر مرة: ارفع إلى <b class="num">${wt}</b> ${u}</div>`;
+    else sugTxt=`<div class="sug">الوزن المقترح <b class="num">${wt}</b> ${u}، والهدف ${sl.hi} عدّة في كل سِت</div>`;
   }
-  if(!A.entries[exId]) A.entries[exId]=[];
-  A.entries[exId][i]={w,r};
+
+  let sets='';
+  for(let i=0;i<sl.sets;i++){
+    const st=logged[i], done=isSetDone(st,c.mode);
+    const pst=prev&&prev.sets[i];
+    const prevTxt = sidesOf(c.mode).map(sd=>{
+      const p=sidePart(pst,sd);
+      const lab = sd==='B'?'':SIDEAR[sd]+' ';
+      return p&&p.r!=null ? `${lab}<b class="num">${fmt(p.w)} × ${p.r}</b>` : `${lab}—`;
+    }).join('، ');
+    const rows = sidesOf(c.mode).map(sd=>{
+      const p=sidePart(st,sd), on=p&&p.r!=null;
+      const wv = on ? p.w : sg.w[sd];
+      const id=`${sl.id}_${i}_${sd}`;
+      return `<div class="setrow">
+        ${sd==='B' ? `<span class="sn">${i+1}</span>` : `<span class="side">${SIDEAR[sd]}</span>`}
+        <div class="sel"><select id="w_${id}" aria-label="الوزن">${weightOptions(c.tool,wv)}</select><span class="u">${u}</span></div>
+        <div class="sel r"><select id="r_${id}" class="${on?'':'empty'}" aria-label="العدّات" onchange="this.classList.remove('empty')">${repOptions(sl,on?p.r:null)}</select></div>
+        <button class="save ${on?'again':''}" onclick="logSet('${sl.id}',${i},'${sd}')" aria-label="حفظ">✓</button>
+      </div>`;
+    }).join('');
+    sets+=`<div class="set ${done?'logged':''} ${c.mode==='u'?'uni':''}">
+      ${c.mode==='u'?`<div class="setrow" style="margin-bottom:6px"><span class="sn">${i+1}</span><span style="font-size:13px;color:var(--soft)">السِت ${i+1}</span></div>`:''}
+      <div class="prev">السابق: ${prevTxt}</div>
+      ${rows}
+    </div>`;
+  }
+  const mix = c.tool==='db' ? `<div class="mixnote">الرقم بين قوسين يعني: اضبط جهة على الأول والأخرى على الثاني. الوزن المسجّل هو وزن الدمبل الواحد.</div>`:'';
+
+  return `<article class="ex">
+    <div class="exh"><div class="tt"><h3>${ar}</h3><div class="en">${en}</div>
+      <div class="meta"><span class="pill num">${sl.sets} × ${sl.lo}–${sl.hi}</span><span class="pill">${M[e.m]}</span>
+      ${sl.opt?'<span class="pill opt">اختياري</span>':''}${sg.stale?'<span class="pill st">بعد انقطاع</span>':''}</div></div>
+      <a class="yt" href="${ytUrl(en)}" target="_blank" rel="noopener" aria-label="فيديو الأداء الصحيح"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
+    </div>
+    <div class="ctrls">${ctr}</div>
+    ${sugTxt}
+    ${sets}
+    ${mix}
+  </article>`;
+}
+
+function setChoice(id,k,v){
+  DB.choices[id]=Object.assign({},choice(id),{[k]:v});
+  save(); renderWorkout();
+}
+
+function logSet(id,i,sd){
+  const A=DB.active; if(!A) return;
+  const c=choice(id), vk=vkOf(id,c.tool,c.mode);
+  const key=`${id}_${i}_${sd}`;
+  const wEl=$('#w_'+key), rEl=$('#r_'+key);
+  if(wEl.value===''){ toast('اختر الوزن أولًا'); wEl.focus(); return; }
+  if(rEl.value===''){ toast('اختر عدد العدّات'); rEl.focus(); return; }
+  const w=parseFloat(wEl.value), r=parseInt(rEl.value,10);
+  const arr = A.entries[vk] || (A.entries[vk]=[]);
+  if(sd==='B') arr[i]={w,r};
+  else{ arr[i]=Object.assign({},arr[i]||{}); arr[i][sd]={w,r}; }
   save();
 
-  const prev=lastPerf(exId);
-  const pv=prev&&prev[i];
-  renderWorkout();
-  if(pv && (e1rm(toKg(x.kind,w),r) > e1rm(toKg(x.kind,pv.w),pv.r)+0.01)) toast('أقوى من آخر مرة ✓');
+  // مقارنة بآخر مرة
+  const prev=lastPerf(vk), pp=prev&&sidePart(prev.sets[i],sd);
+  if(pp && pp.r!=null && e1rm(w,r) > e1rm(pp.w,pp.r)+0.01) toast('أقوى من آخر مرة 💪');
 
-  // آخر سِت في الزوج → شغّل مؤقت الراحة
-  startRest(105);
+  // الراحة تبدأ حين تكتمل هذه الجولة في الزوج كله
+  const pair=DAYS[A.day].pairs.find(p=>p.some(x=>x.id===id));
+  const roundDone = isSetDone(arr[i],c.mode) && pair.every(sl=>{
+    if(i>=sl.sets) return true;
+    const cc=choice(sl.id); return isSetDone((A.entries[vkOf(sl.id,cc.tool,cc.mode)]||[])[i],cc.mode);
+  });
+  const y=window.scrollY;
+  renderWorkout(); window.scrollTo(0,y);
+  if(roundDone) startRest(REST_SEC);
 }
 
+function sessionCounts(A){
+  let done=0,total=0,vol=0;
+  DAYS[A.day].pairs.flat().forEach(sl=>{
+    const c=choice(sl.id), a=A.entries[vkOf(sl.id,c.tool,c.mode)]||[];
+    for(let i=0;i<sl.sets;i++){ if(!sl.opt) total++; if(isSetDone(a[i],c.mode) && !sl.opt) done++; }
+  });
+  Object.entries(A.entries).forEach(([vk,a])=>vol+=volOf(vk,a));
+  return {done,total,vol};
+}
+function volOf(vk,arr){
+  const {tool,mode}=parseVk(vk); let v=0;
+  (arr||[]).forEach(st=>sidesOf(mode).forEach(sd=>{
+    const p=sidePart(st,sd); if(p&&p.r) v+=kgOf(tool,p.w)*p.r*(tool==='db'&&mode==='b'?2:1);
+  }));
+  return v;
+}
 function updateBar(){
   const A=DB.active;
-  if(!A||!currentDay){ $('#sbar').classList.add('hidden'); return; }
-  const d=PLAN[currentDay];
-  const total=d.ex.reduce((a,b)=>a+b.sets,0);
-  let done=0, vol=0;
-  d.ex.forEach(x=>(A.entries[x.id]||[]).forEach(s=>{ if(s&&s.r>0){done++; vol+=toKg(x.kind,s.w)*s.r;} }));
+  if(!A){ $('#sbar').classList.add('hidden'); return; }
+  const {done,total,vol}=sessionCounts(A);
   const mins=Math.max(0,Math.round((Date.now()-new Date(A.start))/60000));
-  $('#sbarTitle').textContent=`${d.ar} — ${done}/${total} سِت`;
-  $('#sbarSub').textContent=`${mins} دقيقة · حجم ${Math.round(vol).toLocaleString('en')} كجم`;
-  $('#sbar').classList.toggle('hidden', done===0 && mins<1);
+  $('#sbarT').textContent=`${DAYS[A.day].ar}: ${done} من ${total} سِت`;
+  $('#sbarS').textContent=`${mins} دقيقة، حجم ${AR_NUM.format(Math.round(vol))} كجم`;
+  $('#sbarP').style.width=(total?done/total*100:0)+'%';
+  $('#sbar').classList.toggle('hidden', !$('#v-today').offsetParent);
 }
-setInterval(()=>{ if(DB.active&&currentDay) updateBar(); },30000);
+setInterval(()=>{ if(DB&&DB.active) updateBar(); },30000);
 
 function finish(){
   const A=DB.active; if(!A) return;
-  const any=Object.values(A.entries).some(arr=>arr.some(s=>s&&s.r>0));
-  if(!any){ toast('ما فيه سِتّات مسجّلة'); return; }
+  const entries={};
+  Object.entries(A.entries).forEach(([vk,a])=>{ if(a&&a.some(Boolean)) entries[vk]=a; });
+  if(!Object.keys(entries).length){ toast('لا توجد سِتّات مسجّلة'); return; }
+  const {done,total}=sessionCounts(A);
+  if(done<total && !confirm(`سجّلت ${done} من ${total} سِت. هل تريد إنهاء الجلسة؟`)) return;
   const mins=Math.max(1,Math.round((Date.now()-new Date(A.start))/60000));
-  DB.sessions.push({day:A.day, date:A.start, end:new Date().toISOString(), mins, entries:A.entries});
-  DB.active=null; currentDay=null; save();
-  stopRest();
+  DB.sessions.push({id:'s'+new Date(A.start).getTime(), day:A.day, pos:A.pos, date:A.start, end:new Date().toISOString(), mins, entries, synced:false});
+  DB.active=null; save(); stopRest();
+  renderHome();
+  toast('حُفظت الجلسة: '+mins+' دقيقة');
   syncAll(false);
-  renderDays(); renderWorkout(); fillPicker(); renderSessions();
-  toast('انحفظت الجلسة — '+mins+' دقيقة');
-  $('#sbar').classList.add('hidden');
 }
 
 /* ==========================================================
    مؤقت الراحة
    ========================================================== */
-let restInt=null, restLeft=0, restTotal=0;
+let restInt=null, restEnd=0, restTotal=0;
 function startRest(sec){
-  stopRest();
-  restLeft=sec; restTotal=sec;
-  $('#rest').classList.add('on');
-  paintRest();
-  restInt=setInterval(()=>{
-    restLeft--; paintRest();
-    if(restLeft<=0){ stopRest(); toast('انتهت الراحة — الزوج التالي'); }
-  },1000);
+  stopRest(); restTotal=sec; restEnd=Date.now()+sec*1000;
+  $('#rest').classList.add('on'); paintRest();
+  restInt=setInterval(()=>{ paintRest(); if(Date.now()>=restEnd){ stopRest(); toast('انتهت الراحة: الجولة التالية'); if(navigator.vibrate) navigator.vibrate([200,100,200]); } },250);
 }
+function addRest(s){ if(!restInt) return; restEnd+=s*1000; restTotal+=s; paintRest(); }
 function paintRest(){
-  const m=Math.floor(restLeft/60), s=restLeft%60;
-  $('#restT').textContent=m+':'+String(s).padStart(2,'0');
-  $('#restbar').style.width=(restLeft/restTotal*100)+'%';
+  const left=Math.max(0,Math.ceil((restEnd-Date.now())/1000));
+  $('#restT').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('#restbar').style.width=(left/restTotal*100)+'%';
 }
-function stopRest(){
-  clearInterval(restInt); restInt=null;
-  $('#rest').classList.remove('on');
-}
+function stopRest(){ clearInterval(restInt); restInt=null; $('#rest').classList.remove('on'); }
 
 /* ==========================================================
-   التقدّم
+   التقدم
    ========================================================== */
-function fillPicker(){
-  const used=new Set();
-  DB.sessions.forEach(s=>Object.keys(s.entries).forEach(k=>used.add(k)));
-  const list = allEx.filter(x=>used.has(x.id));
-  const seen=new Set();
-  $('#exPick').innerHTML = (list.length?list:allEx).filter(x=>{
-    if(seen.has(x.ar)) return false; seen.add(x.ar); return true;
-  }).map(x=>`<option value="${x.id}">${x.ar}</option>`).join('');
+function usedVks(){
+  const s=new Set(); DB.sessions.forEach(x=>Object.keys(x.entries).forEach(k=>s.add(k))); return [...s];
 }
-
-function historyFor(exId){
-  const x=exById(exId);
-  const twins = allEx.filter(e=>e.ar===x.ar).map(e=>e.id);
-  const out=[];
+function vkTitle(vk){
+  const {id,tool,mode}=parseVk(vk); if(!EX[id]) return vk;
+  const multiTool=Object.keys(EX[id].tools).length>1;
+  return nameOf(id,tool)[0] + (multiTool?` (${TOOLNAME[tool]})`:'') + (EX[id].uni==='opt'?(mode==='u'?'، كل جهة':'، معًا'):'');
+}
+function fillPicker(){
+  const list=usedVks().filter(vk=>EX[parseVk(vk).id]);
+  const cur=$('#exPick').value;
+  $('#exPick').innerHTML=list.length?list.map(vk=>`<option value="${vk}" ${vk===cur?'selected':''}>${vkTitle(vk)}</option>`).join(''):'<option value="">لا توجد سجلات بعد</option>';
+}
+function historyFor(vk){
+  const {tool,mode}=parseVk(vk), out=[];
   DB.sessions.forEach(s=>{
-    let best=null, vol=0, reps=0;
-    twins.forEach(id=>{
-      const kind=exById(id).kind;
-      (s.entries[id]||[]).forEach(st=>{
-        if(!st||!st.r) return;
-        const wk=toKg(kind,st.w);
-        vol += wk*st.r; reps += st.r;
-        const e=e1rm(wk,st.r);
-        if(!best||e>best.e) best={w:st.w,r:st.r,e};
-      });
-    });
-    if(best||reps) out.push({date:s.date, best, vol, reps});
+    const a=s.entries[vk]; if(!a) return;
+    let best=null;
+    a.forEach(st=>sidesOf(mode).forEach(sd=>{ const p=sidePart(st,sd); if(p&&p.r){ const e=e1rm(p.w,p.r); if(!best||e>best.e) best={w:p.w,r:p.r,e}; } }));
+    out.push({date:s.date,best,vol:volOf(vk,a)});
   });
   return out;
 }
-
-function lineChart(pts, color, fmt){
-  if(pts.length<2) return '<div class="empty">تحتاج جلستين على الأقل عشان يبان الخط</div>';
-  const W=320,H=110,P=18;
-  const ys=pts.map(p=>p.y);
-  let min=Math.min(...ys), max=Math.max(...ys);
-  if(max===min){ max=min+1; min=Math.max(0,min-1); }
-  const pad=(max-min)*0.15; min-=pad; max+=pad;
-  const X=i=>P+(W-2*P)*(pts.length===1?0.5:i/(pts.length-1));
-  const Y=v=>H-P-(H-2*P)*((v-min)/(max-min));
-  const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
-  const area=path+` L ${X(pts.length-1).toFixed(1)} ${H-P} L ${X(0).toFixed(1)} ${H-P} Z`;
-  const dots=pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i===pts.length-1?4:2.6}" fill="${color}"/>`).join('');
+function lineChart(pts,color,unit,avg){
+  if(pts.length<2) return '<div class="empty">يظهر الخط بعد قراءتين على الأقل</div>';
+  const W=340,H=130,P=22, ys=pts.map(p=>p.y);
+  let mn=Math.min(...ys), mx=Math.max(...ys); if(mx===mn){mx+=1;mn-=1;}
+  const pd=(mx-mn)*.18; mn-=pd; mx+=pd;
+  const X=i=>W-P-(W-2*P)*(i/(pts.length-1)); // من اليمين لليسار
+  const Y=v=>H-P-(H-2*P)*((v-mn)/(mx-mn));
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  let ma='';
+  if(avg && pts.length>=3){
+    const m=ys.map((_,i)=>{ const w=ys.slice(Math.max(0,i-2),i+1); return w.reduce((a,b)=>a+b,0)/w.length; });
+    ma=`<path d="${path(m)}" fill="none" stroke="#F3F5F8" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>`;
+  }
   const last=pts[pts.length-1];
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="مخطط التقدّم">
-    <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#D6DBE1"/>
-    <path d="${area}" fill="${color}" opacity=".08"/>
-    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    ${dots}
-    <text x="${X(pts.length-1)}" y="${Y(last.y)-9}" text-anchor="middle"
-      font-family="IBM Plex Mono, monospace" font-size="11" fill="${color}">${fmt(last.y)}</text>
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="مخطط">
+    <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#2F3C50"/>
+    <path d="${path(ys)} L ${X(pts.length-1)} ${H-P} L ${X(0)} ${H-P} Z" fill="${color}" opacity=".12"/>
+    <path d="${path(ys)}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${ma}
+    ${ys.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===ys.length-1?4.5:3}" fill="${color}"/>`).join('')}
+    <text x="${X(pts.length-1)}" y="${Y(last.y)-10}" text-anchor="middle" font-size="12" font-weight="600" fill="${color}" font-family="Readex Pro,sans-serif">${fmt(Math.round(last.y*10)/10)} ${unit}</text>
+    <text x="${X(0)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#76839A">${dshort(pts[0].d)}</text>
+    <text x="${X(pts.length-1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#76839A">${dshort(last.d)}</text>
   </svg>`;
 }
-
 function drawProgress(){
-  const id=$('#exPick').value;
-  if(!id){ $('#progBody').innerHTML='<div class="empty">ابدأ أول جلسة عشان يبدأ التتبع</div>'; drawVolume(); return; }
-  const x=exById(id), h=historyFor(id);
-  if(!h.length){
-    $('#progBody').innerHTML='<div class="empty">ما فيه سجلات لهذا التمرين بعد</div>'; drawVolume(); return;
-  }
-  const first=h[0], last=h[h.length-1];
-  const be = last.best?last.best.e:0, fe = first.best?first.best.e:0;
-  const growth = fe>0 ? Math.round((be-fe)/fe*100) : 0;
-
+  const vk=$('#exPick').value;
+  if(!vk){ $('#progBody').innerHTML='<div class="empty">أنهِ أول جلسة ليبدأ التتبع</div>'; drawVolume(); return; }
+  const {tool}=parseVk(vk), u=unitOf(tool), h=historyFor(vk);
+  const hb=h.filter(p=>p.best), f=hb[0], l=hb[hb.length-1];
+  const g = f&&l&&f.best.e>0 ? Math.round((l.best.e-f.best.e)/f.best.e*100) : 0;
   $('#progBody').innerHTML=`
     <div class="stats">
-      <div class="stat"><div class="v mono">${last.best?fmtW(last.best.w,x.kind)+'×'+last.best.r:'—'}</div><div class="k">أفضل سِت (${unitOf(x.kind)})</div></div>
-      <div class="stat"><div class="v mono">${Math.round(last.vol).toLocaleString('en')}</div><div class="k">حجم الجلسة (كجم)</div></div>
-      <div class="stat"><div class="v mono" style="color:${growth>=0?'var(--teal)':'var(--amber)'}">${growth>=0?'+':''}${growth}%</div><div class="k">تغيّر القوة</div></div>
+      <div class="stat"><div class="v num">${l?fmt(l.best.w)+'×'+l.best.r:'—'}</div><div class="k">أفضل سِت أخيرًا (${u})</div></div>
+      <div class="stat"><div class="v num">${AR_NUM.format(Math.round(h[h.length-1].vol))}</div><div class="k">حجم آخر جلسة (كجم)</div></div>
+      <div class="stat"><div class="v num" style="color:${g>=0?'var(--go)':'var(--warn)'}">${g>=0?'+':''}${g}%</div><div class="k">تغيّر القوة</div></div>
     </div>
-    <div class="chartbox">
-      <h4>القوة المقدّرة</h4>
-      <p>أقصى وزن تقديري لتكرار واحد، محسوب من أفضل سِت في كل جلسة.</p>
-      ${lineChart(h.filter(p=>p.best).map(p=>({y:p.best.e})),'#1B4DE4',v=>Math.round(v)+'كجم')}
-    </div>
-    <div class="chartbox">
-      <h4>حجم العمل</h4>
-      <p>الوزن × التكرارات، مجموع كل سِتّات التمرين في الجلسة.</p>
-      ${lineChart(h.map(p=>({y:p.vol})),'#0E7C66',v=>Math.round(v)+'كجم')}
-    </div>`;
+    <div class="chart"><h4>القوة المقدّرة لتكرار واحد (${u})</h4>${lineChart(hb.map(p=>({y:p.best.e,d:p.date})),'#FF7A1A',u)}</div>
+    <div class="chart"><h4>حجم العمل لكل جلسة (كجم)</h4>${lineChart(h.map(p=>({y:p.vol,d:p.date})),'#2EC4E6','كجم')}</div>`;
   drawVolume();
 }
-
 function drawVolume(){
-  const since=Date.now()-7*864e5;
-  const tally={};
+  const since=Date.now()-7*864e5, tally={};
   DB.sessions.filter(s=>new Date(s.date).getTime()>=since).forEach(s=>{
-    Object.entries(s.entries).forEach(([id,arr])=>{
-      const x=exById(id); if(!x) return;
-      const n=arr.filter(st=>st&&st.r>0).length;
-      tally[x.muscle]=(tally[x.muscle]||0)+n;
+    Object.entries(s.entries).forEach(([vk,a])=>{
+      const {id,mode}=parseVk(vk); if(!EX[id]) return;
+      const n=(a||[]).filter(st=>isSetDone(st,mode)).length;
+      tally[EX[id].m]=(tally[EX[id].m]||0)+n;
     });
   });
-  const keys=Object.keys(M).filter(k=>tally[k]);
-  if(!keys.length){ $('#volBody').innerHTML='<div class="empty">ما فيه جلسات خلال آخر 7 أيام</div>'; return; }
-  $('#volBody').innerHTML=keys.map(k=>{
-    const n=tally[k], pct=Math.min(100,n/12*100);
-    const col = n>=8 ? 'var(--teal)' : (n>=5?'var(--cobalt)':'var(--amber)');
-    return `<div class="vol"><div class="nm">${M[k]}</div>
-      <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
-      <div class="num">${n}</div></div>`;
+  $('#volBody').innerHTML=Object.keys(M).map(m=>{
+    const n=tally[m]||0, t=TARGET.t[m]||0, ot=TARGET.opt[m]||0;
+    const goal=t||ot, pct=goal?Math.min(100,n/goal*100):0;
+    const col = !t ? '#FFC83D' : (n>=t?'#3DDC97':(n>=t*.6?'#FF7A1A':'#FF5C6C'));
+    return `<div class="vol"><div>${M[m]}</div><div class="tr"><i style="width:${pct}%;background:${col}"></i></div><div class="n">${n} / ${t||('0–'+ot)}</div></div>`;
   }).join('');
 }
 
 /* ==========================================================
-   البيانات
+   الوزن والقياسات
    ========================================================== */
-function renderSessions(){
-  if(!DB.sessions.length){ $('#sessions').innerHTML='<div class="empty" style="margin-top:14px">ما فيه جلسات محفوظة</div>'; return; }
-  $('#sessions').innerHTML='<div class="note" style="margin-bottom:8px">الجلسات المحفوظة</div>'+
-    DB.sessions.slice().reverse().map(s=>{
-      let sets=0,vol=0;
-      Object.entries(s.entries).forEach(([id,a])=>{
-        const x=exById(id); if(!x) return;
-        a.forEach(st=>{if(st&&st.r>0){sets++;vol+=toKg(x.kind,st.w)*st.r;}});
-      });
-      return `<div class="log"><div><b>${PLAN[s.day]?PLAN[s.day].ar:s.day}</b>
-        <div class="d mono">${dstr(s.date)} · ${s.mins} د</div></div>
-        <div class="d mono" style="text-align:left">${sets} سِت<br>${Math.round(vol).toLocaleString('en')} كجم
-        <br><span class="${s.synced?'synced':'unsynced'}">${s.synced?'في الشيت ✓':'لم تُرسل'}</span></div></div>`;
-    }).join('');
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function numOrNull(id){ const v=parseFloat($(id).value); return isNaN(v)?null:v; }
+function saveBody(){
+  const date=$('#bDate').value||todayStr();
+  const e={id:'b'+Date.now(), date, weight:numOrNull('#bW'), waist:numOrNull('#bWaist'), arm:numOrNull('#bArm'), shoulders:numOrNull('#bSh'), synced:false};
+  if([e.weight,e.waist,e.arm,e.shoulders].every(v=>v==null)){ toast('اكتب قيمة واحدة على الأقل'); return; }
+  const same=DB.body.find(b=>b.date===date);
+  if(same){ Object.keys(e).forEach(k=>{ if(k!=='id' && e[k]!=null) same[k]=e[k]; }); same.synced=false; }
+  else DB.body.push(e);
+  DB.body.sort((a,b)=>a.date<b.date?-1:1);
+  save(); ['#bW','#bWaist','#bArm','#bSh'].forEach(q=>$(q).value='');
+  renderBody(); toast('حُفظ القياس'); syncAll(false);
 }
-
-function download(name, text, type){
-  const blob=new Blob([type==='csv'?'\uFEFF'+text:text],{type:(type==='csv'?'text/csv':'application/json')+';charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},400);
+function delBody(id){
+  if(!confirm('حذف هذا القياس؟')) return;
+  const b=DB.body.find(x=>x.id===id); DB.body=DB.body.filter(x=>x.id!==id); save(); renderBody();
+  pushBody(b,true);
 }
-function exportCSV(){
-  if(!DB.sessions.length){ toast('ما فيه بيانات للتصدير'); return; }
-  const rows=[['date','day','exercise_ar','exercise_en','muscle','set','weight','unit','weight_kg','reps','volume_kg','e1rm_kg']];
-  DB.sessions.forEach(s=>{
-    Object.entries(s.entries).forEach(([id,arr])=>{
-      const x=exById(id); if(!x) return;
-      arr.forEach((st,i)=>{
-        if(!st||!st.r) return;
-        const wk=toKg(x.kind,st.w);
-        rows.push([s.date, PLAN[s.day]?PLAN[s.day].name:s.day, x.ar, x.en, M[x.muscle], i+1,
-                   st.w||0, x.kind==='db'?'lb':(x.kind==='bw'?'bw':'kg'),
-                   Math.round(wk*10)/10, st.r, Math.round(wk*st.r), Math.round(e1rm(wk,st.r))]);
-      });
-    });
-  });
-  download('ul-split-'+new Date().toISOString().slice(0,10)+'.csv',
-    rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'csv');
-  toast('تم تجهيز ملف CSV');
+function renderBody(){
+  if(!$('#bDate').value) $('#bDate').value=todayStr();
+  const B=DB.body;
+  const ch=(k,lbl,col)=>{ const p=B.filter(b=>b[k]!=null).map(b=>({y:b[k],d:b.date+'T12:00'})); if(!p.length) return '';
+    const dl=p.length>1?Math.round((p[p.length-1].y-p[0].y)*10)/10:0;
+    return `<div class="card"><h2>${lbl}</h2><p class="d">${p.length>1?`التغيّر منذ أول قياس: <span class="num">${dl>0?'+':''}${dl}</span>. الخط المتقطع متوسط آخر ثلاث قراءات.`:'سجّل قراءة أخرى ليظهر الاتجاه.'}</p>${lineChart(p,col,k==='weight'?'كجم':'سم',true)}</div>`; };
+  $('#bodyCharts').innerHTML = B.length ? ch('weight','الوزن','#FF7A1A')+ch('waist','الخصر','#3DDC97')+ch('arm','الذراع','#2EC4E6')+ch('shoulders','الكتفان','#A98BFF')
+    : '<div class="card"><div class="empty">سجّل أول قياس ليظهر الاتجاه هنا</div></div>';
+  $('#bodyList').innerHTML = B.length ? B.slice().reverse().map(b=>`<div class="log"><div><b>${new Date(b.date+'T12:00').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long',year:'numeric'})}</b>
+      <div class="d">${[b.weight!=null?'الوزن '+b.weight:'',b.waist!=null?'الخصر '+b.waist:'',b.arm!=null?'الذراع '+b.arm:'',b.shoulders!=null?'الكتفان '+b.shoulders:''].filter(Boolean).join('، ')}</div></div>
+      <div style="text-align:left"><span class="d ${b.synced?'ok':'no'}">${b.synced?'في الشيت':'لم يُرسل'}</span><br><button class="del" onclick="delBody('${b.id}')">حذف</button></div></div>`).join('')
+    : '<div class="empty">لا توجد قياسات</div>';
 }
-function exportJSON(){
-  download('ul-split-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(DB,null,2),'json');
-  toast('تم تجهيز النسخة الاحتياطية');
-}
-function wipe(){
-  if(!confirm('هذا يمسح كل الجلسات نهائيًا. متأكد؟')) return;
-  if(!confirm('تأكيد أخير — صدّر نسخة احتياطية أول لو تبي تحتفظ فيها.')) return;
-  DB={sessions:[],active:null}; currentDay=null; save();
-  renderDays(); renderWorkout(); fillPicker(); drawProgress(); renderSessions();
-  toast('انمسحت السجلات');
-}
-
 
 /* ==========================================================
-   المزامنة مع Google Sheets عبر Apps Script
+   البروتين — اليوم يبدأ ٥ فجرًا
    ========================================================== */
-function cfg(){ return (DB.cfg = DB.cfg || {url:'',key:''}); }
-
-function saveCfg(){
-  const u=$('#cfgUrl').value.trim(), k=$('#cfgKey').value.trim();
-  if(u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){
-    setSync('الرابط لازم ينتهي بـ /exec — انسخه من صفحة النشر','bad'); return;
-  }
-  DB.cfg={url:u,key:k}; save();
-  setSync(u?'انحفظ الرابط. جاري مطابقة الجلسات…':'انمسح الرابط — المزامنة متوقفة','ok');
-  if(u) restoreFromSheet(true).then(()=>syncAll(false));
+function pdayKey(t){
+  const d=new Date((t||Date.now())-P_CUTOFF_H*3600e3);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function shiftKey(k,n){ const d=new Date(k+'T12:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function protTotal(k){ const p=DB.protein[k]; return p?p.items.reduce((a,b)=>a+(b.g||0),0):0; }
+let pView=null;
+function shiftPDay(n){
+  const t=pdayKey(), nk=shiftKey(pView||t,n);
+  if(nk>t) return;
+  if(nk<shiftKey(t,-30)) return;
+  pView=nk; renderProt();
+}
+function addProt(){
+  const v=parseInt($('#pIn').value,10);
+  if(!v||v<1||v>300){ toast('اكتب رقمًا بالغرام'); return; }
+  const k=pView||pdayKey();
+  const p=DB.protein[k]||(DB.protein[k]={items:[],synced:false});
+  p.items.push({t:new Date().toISOString(),g:v}); p.synced=false;
+  $('#pIn').value=''; save(); renderProt(); schedProtSync();
+}
+function undoProt(){
+  const k=pView||pdayKey(), p=DB.protein[k];
+  if(!p||!p.items.length) return;
+  const x=p.items.pop(); p.synced=false; save(); renderProt(); schedProtSync();
+  toast('حُذف إدخال '+x.g+' غ');
+}
+function delProt(i){
+  const k=pView||pdayKey(), p=DB.protein[k]; if(!p) return;
+  p.items.splice(i,1); p.synced=false; save(); renderProt(); schedProtSync();
+}
+let protTimer=null;
+function schedProtSync(){ clearTimeout(protTimer); protTimer=setTimeout(()=>syncAll(false),2500); }
+function renderProt(){
+  const t=pdayKey(), k=pView||t, tot=protTotal(k), p=DB.protein[k];
+  const d=new Date(k+'T12:00');
+  $('#pDayLbl').innerHTML=(k===t?'اليوم':(k===shiftKey(t,-1)?'أمس':d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{weekday:'long'})))+
+    `<span>${d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long'})}${k!==t?'، تعديل يوم سابق':''}</span>`;
+  $('#pNext').disabled = k>=t;
+  $('#pTotal').innerHTML=`${tot}<small> غ</small>`;
+  $('#pState').textContent = tot>=P_MAX ? 'بلغت أعلى الهدف' : (tot>=P_MIN ? 'بلغت الهدف، والباقي حتى الأعلى '+(P_MAX-tot)+' غ' : 'الباقي لبلوغ الهدف '+(P_MIN-tot)+' غ');
+  const scale=P_MAX*1.15, pct=Math.min(100,tot/scale*100);
+  $('#pBar').innerHTML=`<i class="${tot>=P_MIN?'hit':''}" style="width:${pct}%"></i>
+    <span class="mk" style="right:${P_MIN/scale*100}%"></span><span class="ml" style="right:${P_MIN/scale*100}%">${P_MIN}</span>
+    <span class="mk" style="right:${P_MAX/scale*100}%"></span><span class="ml" style="right:${P_MAX/scale*100}%">${P_MAX}</span>`;
+  $('#pUndo').disabled=!(p&&p.items.length);
+  $('#pItems').innerHTML = p&&p.items.length ? p.items.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="it"><b class="num">${x.g} غ</b>
+      <span>${x.t?new Date(x.t).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:false}):'مسترجع من الشيت'}</span>
+      <button class="del" onclick="delProt(${i})">حذف</button></div>`).join('') : '<div class="empty">لا إدخالات في هذا اليوم</div>';
+  // آخر ٧ أيام
+  const days=[]; for(let i=6;i>=0;i--) days.push(shiftKey(t,-i));
+  const W=340,H=120,P=20,bw=(W-2*P)/7, mx=Math.max(P_MAX*1.15,...days.map(protTotal));
+  const Y=v=>H-P-(H-2*P)*(v/mx);
+  $('#pWeek').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    <line x1="${P}" x2="${W-P}" y1="${Y(P_MIN)}" y2="${Y(P_MIN)}" stroke="#3DDC97" stroke-dasharray="4 4" opacity=".7"/>
+    ${days.map((dk,i)=>{ const v=protTotal(dk), x=W-P-bw*(i+1)+bw*.18;
+      return `<rect x="${x}" y="${Y(v)}" width="${bw*.64}" height="${Math.max(0,H-P-Y(v))}" rx="5" fill="${v>=P_MIN?'#3DDC97':(v?'#FF7A1A':'#2F3C50')}"/>
+      <text x="${x+bw*.32}" y="${H-5}" text-anchor="middle" font-size="10" fill="#76839A">${new Date(dk+'T12:00').toLocaleDateString('ar-SA',{weekday:'narrow'})}</text>
+      ${v?`<text x="${x+bw*.32}" y="${Y(v)-4}" text-anchor="middle" font-size="10" fill="#AEB9C8">${v}</text>`:''}`; }).join('')}
+  </svg><p class="d" style="margin:8px 0 0">بلغت الهدف في ${days.filter(dk=>protTotal(dk)>=P_MIN).length} من ٧ أيام.</p>`;
 }
 
-function setSync(msg,cls){
-  const el=$('#syncState'); if(!el) return;
-  el.textContent=msg; el.className='sstate'+(cls?' '+cls:'');
+/* ==========================================================
+   الجلسات والتصدير
+   ========================================================== */
+function renderSessions(){
+  if(!DB.sessions.length){ $('#sessions').innerHTML='<div class="empty">لا توجد جلسات محفوظة</div>'; return; }
+  $('#sessions').innerHTML=DB.sessions.slice().reverse().map(s=>{
+    let sets=0,vol=0;
+    Object.entries(s.entries).forEach(([vk,a])=>{ const {mode}=parseVk(vk); sets+=(a||[]).filter(x=>isSetDone(x,mode)).length; vol+=volOf(vk,a); });
+    return `<div class="log"><div><b>${DAYS[s.day]?DAYS[s.day].ar:s.day}</b><div class="d">${dstr(s.date)}، ${s.mins} دقيقة</div></div>
+      <div class="d" style="text-align:left">${sets} سِت<br>${AR_NUM.format(Math.round(vol))} كجم<br><span class="${s.synced?'ok':'no'}">${s.synced?'في الشيت':'لم تُرسل'}</span></div></div>`;
+  }).join('');
 }
-
-// صفوف جلسة واحدة بصيغة الشيت
-function rowsOf(s){
-  const out=[];
-  Object.entries(s.entries).forEach(([id,arr])=>{
-    const x=exById(id); if(!x) return;
-    arr.forEach((st,i)=>{
-      if(!st||!st.r) return;
-      const wk=toKg(x.kind,st.w);
-      out.push([s.date, PLAN[s.day]?PLAN[s.day].name:s.day, id, x.ar, x.en, M[x.muscle], i+1,
-                st.w||0, x.kind==='db'?'lb':(x.kind==='bw'?'bw':'kg'),
-                Math.round(wk*10)/10, st.r, Math.round(wk*st.r), Math.round(e1rm(wk,st.r)), s.mins||'']);
-    });
-  });
-  return out;
+function download(name,text,type){
+  const blob=new Blob([type==='csv'?'\uFEFF'+text:text],{type:(type==='csv'?'text/csv':'application/json')+';charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
 }
-
-async function pushSession(s){
-  const c=cfg(); if(!c.url) return false;
-  const body=JSON.stringify({key:c.key, sessionId:s.date, rows:rowsOf(s)});
-  try{
-    // text/plain يتجنّب طلب preflight الذي لا يدعمه Apps Script
-    await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-    return true;
-  }catch(e){ return false; }
+function exportCSV(){
+  if(!DB.sessions.length){ toast('لا توجد بيانات للتصدير'); return; }
+  const rows=[['session_id'].concat(HEADERS.slice(1))];
+  DB.sessions.forEach(s=>rowsOf(s).forEach(r=>rows.push([s.id].concat(r))));
+  download('tamrini-'+todayStr()+'.csv', rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'csv');
 }
-
-async function syncAll(loud){
-  const c=cfg();
-  if(!c.url){ if(loud) setSync('ما فيه رابط محفوظ','bad'); return; }
-  const pending=DB.sessions.filter(s=>!s.synced);
-  if(!pending.length){ if(loud) setSync('كل الجلسات مرسلة','ok'); return; }
-  if(loud) setSync('جاري الإرسال…');
-  let n=0;
-  for(const s of pending){ if(await pushSession(s)){ s.synced=true; n++; } }
-  save(); renderSessions();
-  setSync(n?`انرسلت ${n} جلسة. راجع الشيت للتأكد.`:'ما نجح الإرسال — تأكد من الرابط والاتصال', n?'ok':'bad');
-}
-
-async function testSync(){
-  const c=cfg();
-  if(!c.url){ setSync('اكتب الرابط واضغط حفظ أولًا','bad'); return; }
-  setSync('جاري الاختبار…');
-  try{
-    const r=await fetch(c.url+'?ping=1&key='+encodeURIComponent(c.key));
-    const t=(await r.text()).trim();
-    if(t.indexOf('OK')===0) setSync('الاتصال شغّال ✓ '+t.slice(2),'ok');
-    else if(t.indexOf('KEY')===0) setSync('الرمز السري غير مطابق للمكتوب في Code.gs','bad');
-    else setSync('رد غير متوقع — تأكد أن النشر للجميع (Anyone)','bad');
-  }catch(e){
-    setSync('ما وصل الرد. تأكد من الإنترنت ومن أن النشر Anyone.','bad');
-  }
-}
-
-// إعادة بناء الجلسات من الشيت — للجوال الجديد أو بعد فقد البيانات
-async function restoreFromSheet(loud){
-  const c=cfg();
-  if(!c.url){ if(loud) setSync('اكتب الرابط والرمز واضغط حفظ أولًا','bad'); return 0; }
-  if(loud) setSync('جاري السحب من الشيت…');
-  let d;
-  try{
-    const r=await fetch(c.url+'?restore=1&key='+encodeURIComponent(c.key));
-    const t=await r.text();
-    if(t.indexOf('KEY')===0){ setSync('الرمز السري غير مطابق','bad'); return 0; }
-    d=JSON.parse(t);
-  }catch(err){ if(loud) setSync('ما وصلت البيانات — تأكد من الاتصال','bad'); return 0; }
-  if(!d||!d.ok||!Array.isArray(d.rows)){ if(loud) setSync('رد غير متوقع من الشيت','bad'); return 0; }
-
-  const H=d.headers||[], col=n=>H.indexOf(n);
-  const iSid=col('session_id'), iDay=col('day'), iEx=col('exercise_id'),
-        iSet=col('set'), iW=col('weight'), iR=col('reps'), iMin=col('session_mins');
-  const dayKey={}; Object.keys(PLAN).forEach(k=>dayKey[PLAN[k].name]=k);
-
-  const built={};
-  d.rows.forEach(r=>{
-    const sid=String(r[iSid]||''), exId=String(r[iEx]||''), n=parseInt(r[iSet],10);
-    if(!sid||!exById(exId)||!n) return;
-    const b = built[sid] || (built[sid]={day:dayKey[r[iDay]]||r[iDay], date:sid,
-                                        mins:parseInt(r[iMin],10)||0, entries:{}, synced:true});
-    (b.entries[exId] = b.entries[exId] || [])[n-1] = {w:parseFloat(r[iW])||0, r:parseInt(r[iR],10)||0};
-  });
-
-  const have=new Set(DB.sessions.map(x=>x.date));
-  const add=Object.values(built).filter(x=>!have.has(x.date));
-  if(add.length){
-    DB.sessions=DB.sessions.concat(add).sort((a,b)=>new Date(a.date)-new Date(b.date));
-    DB.seeded=true; save();
-    renderDays(); renderWorkout(); fillPicker(); renderSessions();
-  }
-  if(loud) setSync(add.length?`رجعت ${add.length} جلسة من الشيت`:'ما فيه جلسات ناقصة — كل شيء متطابق','ok');
-  return add.length;
-}
-
+function exportJSON(){ download('tamrini-backup-'+todayStr()+'.json', JSON.stringify(DB,null,1),'json'); }
 function importJSON(input){
   const f=input.files&&input.files[0]; if(!f) return;
   const rd=new FileReader();
   rd.onload=()=>{
     try{
-      const d=JSON.parse(rd.result);
-      if(!d.sessions||!Array.isArray(d.sessions)) throw 0;
-      const seen=new Set(DB.sessions.map(x=>x.date));
-      const add=d.sessions.filter(x=>!seen.has(x.date));
+      const d=JSON.parse(rd.result); if(d.v!==2||!Array.isArray(d.sessions)) throw 0;
+      const have=new Set(DB.sessions.map(x=>x.id));
+      const add=d.sessions.filter(x=>!have.has(x.id));
       DB.sessions=DB.sessions.concat(add).sort((a,b)=>new Date(a.date)-new Date(b.date));
-      if(d.cfg&&d.cfg.url&&!cfg().url) DB.cfg=d.cfg;
-      DB.seeded=true; save();
-      renderDays(); renderWorkout(); fillPicker(); renderSessions(); fillCfg();
-      toast(add.length?`انضافت ${add.length} جلسة`:'كل الجلسات موجودة مسبقًا');
-    }catch(e){ toast('الملف غير صالح'); }
+      Object.entries(d.protein||{}).forEach(([k,v])=>{ if(!DB.protein[k]) DB.protein[k]=v; });
+      const hb=new Set(DB.body.map(b=>b.date)); (d.body||[]).forEach(b=>{ if(!hb.has(b.date)) DB.body.push(b); });
+      if(d.cfg&&d.cfg.url&&!DB.cfg.url) DB.cfg=d.cfg;
+      save(); renderAll(); toast(`أُضيفت ${add.length} جلسة`);
+    }catch(e){ toast('الملف غير صالح لهذه النسخة'); }
     input.value='';
   };
   rd.readAsText(f);
 }
-
-function fillCfg(){
-  const c=cfg();
-  if($('#cfgUrl')) $('#cfgUrl').value=c.url||'';
-  if($('#cfgKey')) $('#cfgKey').value=c.key||'';
-  const pending=DB.sessions.filter(s=>!s.synced).length;
-  if(!c.url) setSync('المزامنة غير مفعّلة — الصق الرابط والرمز');
-  else setSync(pending?`${pending} جلسة تنتظر الإرسال`:'كل الجلسات مرسلة', pending?'':'ok');
+function wipe(){
+  if(!confirm('هذا يمسح كل السجلات من هذا الجهاز. الشيت لا يتأثر. متأكد؟')) return;
+  const c=DB.cfg; DB=blank(); DB.cfg=c; save(); renderAll(); toast('مُسحت السجلات');
 }
 
 /* ==========================================================
-   التنقّل
+   المزامنة
+   ========================================================== */
+const HEADERS=['session_id','date','day','exercise_id','exercise_ar','exercise_en','muscle','set','weight','unit','weight_kg','reps','volume_kg','e1rm_kg','session_mins','tool','mode','side','plan'];
+function rowsOf(s){
+  const out=[];
+  Object.entries(s.entries).forEach(([vk,a])=>{
+    const {id,tool,mode}=parseVk(vk); if(!EX[id]) return;
+    const [ar,en]=nameOf(id,tool);
+    (a||[]).forEach((st,i)=>sidesOf(mode).forEach(sd=>{
+      const p=sidePart(st,sd); if(!p||p.r==null) return;
+      const wk=kgOf(tool,p.w), mult=(tool==='db'&&mode==='b')?2:1;
+      out.push([s.date, DAYS[s.day]?DAYS[s.day].en:s.day, id, ar, en, M[EX[id].m], i+1,
+        p.w, tool==='db'?'lb':'kg', Math.round(wk*10)/10, p.r, Math.round(wk*p.r*mult), Math.round(e1rm(wk,p.r)),
+        s.mins||'', tool, mode, sd, PLAN_V]);
+    }));
+  });
+  return out;
+}
+function cfg(){ return DB.cfg||(DB.cfg={url:'',key:''}); }
+async function post(obj){
+  const c=cfg(); if(!c.url) return false;
+  try{
+    await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.key},obj))});
+    return true;
+  }catch(e){ return false; }
+}
+async function pushBody(b,del){
+  if(!b) return false;
+  return post({type:'body', id:b.id, del:!!del, row:[b.id,b.date,b.weight??'',b.waist??'',b.arm??'',b.shoulders??'']});
+}
+let syncing=false;
+async function syncAll(loud){
+  const c=cfg();
+  if(!c.url){ if(loud) setSync('لا يوجد رابط محفوظ','bad'); return; }
+  if(syncing) return; syncing=true;
+  let n=0, fail=0;
+  try{
+    for(const s of DB.sessions.filter(x=>!x.synced)){
+      if(await post({type:'sets', sessionId:s.id, rows:rowsOf(s)})){ s.synced=true; n++; } else fail++;
+    }
+    for(const [k,p] of Object.entries(DB.protein)){
+      if(p.synced) continue;
+      if(await post({type:'protein', day:k, total:protTotal(k), count:p.items.length})){ p.synced=true; n++; } else fail++;
+    }
+    for(const b of DB.body.filter(x=>!x.synced)){
+      if(await pushBody(b,false)){ b.synced=true; n++; } else fail++;
+    }
+  } finally { syncing=false; }
+  save();
+  if(loud) setSync(fail?'تعذّر الإرسال: تأكد من الاتصال':(n?`أُرسل ${n} عنصرًا إلى الشيت`:'كل شيء مُرسل مسبقًا'), fail?'bad':'ok');
+  if(!$('#v-data').classList.contains('hidden')) renderSessions();
+}
+function setSync(msg,cls){ const el=$('#syncState'); if(!el) return; el.textContent=msg; el.className='sstate'+(cls?' '+cls:''); }
+function saveCfg(){
+  const u=$('#cfgUrl').value.trim(), k=$('#cfgKey').value.trim();
+  if(u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){ setSync('الرابط يجب أن ينتهي بـ /exec، انسخه من صفحة النشر','bad'); return; }
+  DB.cfg={url:u,key:k}; save();
+  setSync(u?'حُفظ. جارٍ المطابقة مع الشيت…':'أُوقفت المزامنة','ok');
+  if(u) restoreFromSheet(true).then(()=>syncAll(false));
+}
+async function testSync(){
+  const c=cfg(); if(!c.url){ setSync('اكتب الرابط واضغط حفظ أولًا','bad'); return; }
+  setSync('جارٍ الاختبار…');
+  try{
+    const t=(await (await fetch(c.url+'?ping=1&key='+encodeURIComponent(c.key))).text()).trim();
+    if(t.indexOf('OK')===0) setSync('الاتصال يعمل ✓ '+t.slice(4),'ok');
+    else if(t.indexOf('KEY')===0) setSync('الرمز السري لا يطابق المكتوب في ملف الربط','bad');
+    else setSync('رد غير متوقع: تأكد أن النشر متاح للجميع','bad');
+  }catch(e){ setSync('لم يصل الرد: تأكد من الإنترنت والنشر','bad'); }
+}
+async function restoreFromSheet(loud){
+  const c=cfg();
+  if(!c.url){ if(loud) setSync('اكتب الرابط والرمز واضغط حفظ أولًا','bad'); return 0; }
+  if(loud) setSync('جارٍ السحب من الشيت…');
+  let d;
+  try{
+    const t=await (await fetch(c.url+'?restore=1&key='+encodeURIComponent(c.key))).text();
+    if(t.indexOf('KEY')===0){ setSync('الرمز السري لا يطابق','bad'); return 0; }
+    d=JSON.parse(t);
+  }catch(e){ if(loud) setSync('لم تصل البيانات: تأكد من الاتصال','bad'); return 0; }
+  if(!d||!d.ok){ if(loud) setSync('رد غير متوقع من الشيت','bad'); return 0; }
+  const n=mergeRestore(d);
+  save(); renderAll();
+  if(loud) setSync(n?`استُرجع ${n} عنصرًا من الشيت`:'لا يوجد ناقص: الجهاز والشيت متطابقان','ok');
+  return n;
+}
+function mergeRestore(d){
+  let n=0;
+  // السِتّات: نأخذ صفوف الخطة الجديدة فقط ونتجاهل القديم
+  const H=d.headers||[], col=k=>H.indexOf(k);
+  const iS=col('session_id'),iDate=col('date'),iDay=col('day'),iEx=col('exercise_id'),iSet=col('set'),iW=col('weight'),iR=col('reps'),
+        iMin=col('session_mins'),iTool=col('tool'),iMode=col('mode'),iSide=col('side'),iPlan=col('plan');
+  const dayKey={}; Object.keys(DAYS).forEach(k=>dayKey[DAYS[k].en]=k);
+  const built={};
+  if(iPlan>=0) (d.rows||[]).forEach(r=>{
+    if(String(r[iPlan])!==PLAN_V) return;
+    const sid=String(r[iS]), id=String(r[iEx]), tool=String(r[iTool]), mode=String(r[iMode]), sd=String(r[iSide]), k=parseInt(r[iSet],10);
+    if(!sid||!EX[id]||!EX[id].tools[tool]||!k) return;
+    const day=dayKey[r[iDay]]; if(!day) return;
+    const b=built[sid]||(built[sid]={id:sid, day, pos:day==='upper'?1:null, date:String(r[iDate]), mins:parseInt(r[iMin],10)||0, entries:{}, synced:true});
+    const vk=vkOf(id,tool,mode), arr=b.entries[vk]||(b.entries[vk]=[]);
+    const p={w:parseFloat(r[iW])||0, r:parseInt(r[iR],10)||0};
+    if(sd==='B') arr[k-1]=p; else { arr[k-1]=arr[k-1]||{}; arr[k-1][sd]=p; }
+  });
+  const have=new Set(DB.sessions.map(s=>s.id));
+  const add=Object.values(built).filter(s=>!have.has(s.id));
+  if(add.length){
+    DB.sessions=DB.sessions.concat(add).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    // إعادة ترقيم موضع الدورة للجلسات المسترجعة
+    let pos=-1; DB.sessions.forEach(s=>{ if(s.pos==null){ const nx=(pos+1)%3; s.pos = CYCLE[nx]===s.day?nx:(s.day==='upper'?1:0); } pos=s.pos; });
+    n+=add.length;
+  }
+  (d.protein||[]).forEach(p=>{
+    const k=String(p.day); if(!k||DB.protein[k]) return;
+    const g=parseFloat(p.total)||0; if(!g) return;
+    DB.protein[k]={items:[{t:null,g}],synced:true}; n++;
+  });
+  const hb=new Set(DB.body.map(b=>b.id));
+  (d.body||[]).forEach(b=>{
+    const id=String(b.id); if(!id||hb.has(id)) return;
+    const v=x=>x===''||x==null?null:parseFloat(x);
+    DB.body.push({id,date:String(b.date),weight:v(b.weight),waist:v(b.waist),arm:v(b.arm),shoulders:v(b.shoulders),synced:true}); n++;
+  });
+  DB.body.sort((a,b)=>a.date<b.date?-1:1);
+  return n;
+}
+
+/* ==========================================================
+   التنقل والتشغيل
    ========================================================== */
 function go(v){
-  ['today','prog','data'].forEach(k=>{
+  ['today','prog','body','prot','data'].forEach(k=>{
     $('#v-'+k).classList.toggle('hidden',k!==v);
-    $('#tab-'+(k==='today'?'today':k)).setAttribute('aria-selected',String(k===v));
+    $('#tab-'+k).setAttribute('aria-selected',String(k===v));
   });
+  window.scrollTo(0,0);
+  if(v==='today') renderHome();
   if(v==='prog'){ fillPicker(); drawProgress(); }
+  if(v==='body') renderBody();
+  if(v==='prot'){ pView=null; renderProt(); }
   if(v==='data'){ renderSessions(); fillCfg(); }
+  updateBar();
 }
-
-function weekLabel(){
-  const since=Date.now()-7*864e5;
-  const n=DB.sessions.filter(s=>new Date(s.date).getTime()>=since).length;
-  $('#wk').textContent = n+'/4 هذا الأسبوع';
+function fillCfg(){
+  const c=cfg(); $('#cfgUrl').value=c.url||''; $('#cfgKey').value=c.key||'';
+  const pend=DB.sessions.filter(s=>!s.synced).length+Object.values(DB.protein).filter(p=>!p.synced).length+DB.body.filter(b=>!b.synced).length;
+  if(!c.url) setSync('المزامنة غير مفعّلة: الصق الرابط والرمز');
+  else setSync(pend?`${pend} عنصرًا ينتظر الإرسال`:'كل شيء مُرسل', pend?'':'ok');
 }
-
+function renderAll(){
+  const cur=['today','prog','body','prot','data'].find(k=>!$('#v-'+k).classList.contains('hidden'))||'today';
+  if(cur==='today') renderHome();
+  if(cur==='prog'){ fillPicker(); drawProgress(); }
+  if(cur==='body') renderBody();
+  if(cur==='prot') renderProt();
+  if(cur==='data'){ renderSessions(); fillCfg(); }
+}
 (async function init(){
   await load();
-  if(!DB.sessions.length && !DB.seeded){ DB.sessions=SEED.slice(); DB.seeded=true; save(); }
-  if(DB.active) currentDay=DB.active.day;
-  renderDays(); renderWorkout(); fillPicker(); weekLabel();
-  fillCfg();
-  if(memoryOnly) setTimeout(()=>toast('التخزين غير متاح هنا — صدّر بياناتك قبل الإغلاق'),800);
-  setInterval(weekLabel,60000);
-  if('serviceWorker' in navigator && location.protocol==='https:'){
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  }
-  const twoWay = async()=>{ if(!navigator.onLine||!cfg().url) return;
-                            await restoreFromSheet(false); await syncAll(false); fillCfg(); };
-  twoWay();
-  window.addEventListener('online',twoWay);
+  renderHome();
+  if(memoryOnly) setTimeout(()=>toast('التخزين غير متاح هنا: صدّر بياناتك قبل الإغلاق'),800);
+  setInterval(()=>{ if(!$('#v-today').classList.contains('hidden')&&!DB.active) renderHome(); if(!$('#v-prot').classList.contains('hidden')&&!pView) renderProt(); },60000);
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const twoWay=async()=>{ if(!navigator.onLine||!cfg().url) return; await restoreFromSheet(false); await syncAll(false); };
+  twoWay(); window.addEventListener('online',twoWay);
 })();
 </script>
 </body>
