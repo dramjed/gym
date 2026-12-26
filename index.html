@@ -149,6 +149,7 @@ nav.tabs button[aria-selected="true"]{color:var(--fire)}
 .sel select.empty{color:var(--mute);font-weight:400}
 .sel .u{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);pointer-events:none}
 .sel.r{flex:.75}
+.sel.r select{padding-left:10px}
 .save{flex:none;width:50px;height:50px;border-radius:12px;background:var(--fire);color:#1A0F05;font-size:22px;font-weight:700;display:grid;place-items:center}
 .save.again{background:var(--card2);color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}
 .uni .setrow+.setrow{margin-top:8px}
@@ -205,6 +206,7 @@ nav.tabs button[aria-selected="true"]{color:var(--fire)}
 .stat .k{font-size:11.5px;color:var(--mute)}
 .chart{margin-top:12px}
 .chart h4{margin:0;font-size:14px;font-weight:600}
+#bodyCharts svg,.chart svg{overflow:visible}
 .chart svg{width:100%;height:auto;display:block;margin-top:4px}
 .vol{display:grid;grid-template-columns:96px 1fr 54px;gap:10px;align-items:center;font-size:13.5px;margin:8px 0}
 .vol .tr{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden}
@@ -250,6 +252,60 @@ nav.tabs button[aria-selected="true"]{color:var(--fire)}
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- الفولد: الشاشة الداخلية ---------- */
+.install{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;font-size:14px;margin:10px 0}
+.install button{background:var(--fire);color:#1A0F05;font-weight:600;border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap}
+@media (min-width:600px){
+  .wrap{max-width:1080px;padding:0 20px}
+  /* تمرينا الزوج جنبًا إلى جنب */
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 10px 10px;align-items:start}
+  .phead,.phint{grid-column:1/-1;margin-inline:-6px}
+  .phint{margin-top:-10px;padding-bottom:0}
+  .ex,.ex+.ex{margin:0;height:100%}
+  .pair.solo .ex{grid-column:1/-1}
+  .ex{container-type:inline-size}
+  .setrow{gap:6px}
+  .sn{width:26px;height:26px;font-size:13px}
+  .side{width:28px}
+  .prev{margin-right:32px}
+  .sel{flex:1.55}.sel.r{flex:1}
+  .sel select{font-size:16px;padding:8px 8px 8px 30px;height:48px}
+  .sel.r select{padding-left:8px}
+  .sel .u{left:8px;font-size:11px}
+  .save{width:46px;height:48px}
+  /* البطاقات عمودان */
+  #v-prog,#v-prot,#v-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
+  #v-prog>.top,#v-prot>.top,#v-data>.top,#v-data>.dang{grid-column:1/-1}
+  #v-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 14px;align-items:start}
+  #v-body>.top{grid-column:1/-1}
+  #v-body>.card{grid-column:1}
+  #bodyCharts{grid-column:2;grid-row:2/span 2}
+  #v-body .row2 .fld:first-child{grid-column:1/-1}
+  .sbar,.rest{max-width:680px}
+}
+/* عمود ضيق (الفولد مفتوح بالطول): الوزن في سطر، والعدّات والحفظ تحته */
+@container (max-width:289px){
+  .setrow{flex-wrap:wrap}
+  .setrow .sel:not(.r){flex:1 0 calc(100% - 34px)}
+  .setrow .sel.r{margin-right:32px}
+  .exh h3{font-size:17px}
+  .seg button,.seg.fixed span{padding:6px 9px}
+}
+/* مفتوح بالعرض: التنقل على الجانب عشان نوفر الارتفاع */
+@media (min-width:740px){
+  body{padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-right:calc(84px + env(safe-area-inset-right))}
+  body.live #days{display:none}
+  body.live{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  nav.tabs{inset-inline:auto;left:auto;right:0;top:0;bottom:0;width:calc(84px + env(safe-area-inset-right));
+    flex-direction:column;justify-content:center;gap:10px;border-top:0;border-left:1px solid var(--line);
+    padding:calc(12px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 12px 8px}
+  nav.tabs button{flex:none;padding:11px 2px;font-size:12px}
+  nav.tabs button[aria-selected="true"]{background:var(--card)}
+  .sbar,.rest{left:16px;right:calc(100px + env(safe-area-inset-right))}
+  .sbar{bottom:calc(14px + env(safe-area-inset-bottom))}
+  .toast{left:calc(50% - 42px);bottom:calc(100px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -269,6 +325,7 @@ nav.tabs button[aria-selected="true"]{color:var(--fire)}
       <div><h1 id="heroT">تمرين اليوم</h1><div class="sub" id="heroS"></div></div>
       <div class="wk" id="wk"></div>
     </div>
+    <div id="installBox"></div>
     <div id="bodyAlert"></div>
     <div class="days" id="days"></div>
     <div class="strip" id="strip"></div>
@@ -660,7 +717,7 @@ function repOptions(slot,val){
 /* ---------- الجلسة ---------- */
 function renderWorkout(){
   const A=DB.active;
-  if(!A){ $('#workout').innerHTML=''; $('#sbar').classList.add('hidden'); return; }
+  if(!A){ $('#workout').innerHTML=''; updateBar(); return; }
   const d=DAYS[A.day];
   let html='';
   d.pairs.forEach((pair,pi)=>{
@@ -672,7 +729,7 @@ function renderWorkout(){
     }
     const roundTxt = doneRounds>=maxSets ? 'اكتمل الزوج ✓' : `الجولة ${doneRounds+1} من ${maxSets}`;
     const solo = pair.length===1;
-    html+=`<section class="pair" style="--pc:${col}">
+    html+=`<section class="pair${solo?' solo':''}" style="--pc:${col}">
       <div class="phead"><div class="pn"><i>${pi+1}</i>${solo?(pair[0].opt?'تمرين اختياري':'تمرين منفرد'):'الزوج '+(pi+1)}</div>
         <span class="round ${doneRounds>=maxSets?'done':''}">${roundTxt}</span></div>
       <div class="phint">${solo?'سِتّات مستقلة مع راحة بينها':'سِت من الأول، ثم فورًا سِت من الثاني، ثم راحة ٩٠ إلى ١٢٠ ثانية'}</div>
@@ -753,7 +810,18 @@ function exHtml(sl,A){
 
 function setChoice(id,k,v){
   DB.choices[id]=Object.assign({},choice(id),{[k]:v});
-  save(); renderWorkout();
+  save(); const keep=picks(id); renderWorkout(); putPicks(keep);
+}
+// اختيارات لم تُحفظ بعد: لا تضيع عند إعادة رسم الشاشة
+function picks(skip){
+  const o={}; document.querySelectorAll('#workout select').forEach(x=>{ if(!skip||!x.id.slice(2).startsWith(skip+'_')) o[x.id]=x.value; });
+  return o;
+}
+function putPicks(o){
+  Object.entries(o).forEach(([id,v])=>{
+    const x=document.getElementById(id); if(!x||v===''||x.value===v) return;
+    if([...x.options].some(p=>p.value===v)){ x.value=v; x.classList.remove('empty'); }
+  });
 }
 
 function logSet(id,i,sd){
@@ -779,8 +847,8 @@ function logSet(id,i,sd){
     if(i>=sl.sets) return true;
     const cc=choice(sl.id); return isSetDone((A.entries[vkOf(sl.id,cc.tool,cc.mode)]||[])[i],cc.mode);
   });
-  const y=window.scrollY;
-  renderWorkout(); window.scrollTo(0,y);
+  const y=window.scrollY, keep=picks();
+  renderWorkout(); putPicks(keep); window.scrollTo(0,y);
   if(roundDone) startRest(REST_SEC);
 }
 
@@ -802,6 +870,7 @@ function volOf(vk,arr){
 }
 function updateBar(){
   const A=DB.active;
+  document.body.classList.toggle('live',!!A);
   if(!A){ $('#sbar').classList.add('hidden'); return; }
   const {done,total,vol}=sessionCounts(A);
   const mins=Math.max(0,Math.round((Date.now()-new Date(A.start))/60000));
@@ -1064,6 +1133,7 @@ function importJSON(input){
       Object.entries(d.protein||{}).forEach(([k,v])=>{ if(!DB.protein[k]) DB.protein[k]=v; });
       const hb=new Set(DB.body.map(b=>b.date)); (d.body||[]).forEach(b=>{ if(!hb.has(b.date)) DB.body.push(b); });
       if(d.cfg&&d.cfg.url&&!DB.cfg.url) DB.cfg=d.cfg;
+      if(d.choices&&!Object.keys(DB.choices).length) DB.choices=d.choices;
       save(); renderAll(); toast(`أُضيفت ${add.length} جلسة`);
     }catch(e){ toast('الملف غير صالح لهذه النسخة'); }
     input.value='';
@@ -1206,7 +1276,9 @@ function mergeRestore(d){
 /* ==========================================================
    التنقل والتشغيل
    ========================================================== */
-function go(v){
+function go(v,back){
+  // زر الرجوع في أندرويد يعيدك إلى شاشة التمرين قبل أن يخرج من التطبيق
+  if(!back){ if(v!=='today'){ if(!history.state) history.pushState({tab:1},''); } else if(history.state) history.back(); }
   ['today','prog','body','prot','data'].forEach(k=>{
     $('#v-'+k).classList.toggle('hidden',k!==v);
     $('#tab-'+k).setAttribute('aria-selected',String(k===v));
@@ -1233,6 +1305,14 @@ function renderAll(){
   if(cur==='prot') renderProt();
   if(cur==='data'){ renderSessions(); fillCfg(); }
 }
+window.addEventListener('popstate',()=>{ if(DB&&$('#v-today').classList.contains('hidden')) go('today',true); });
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); instEvt=e;
+  $('#installBox').innerHTML='<div class="install"><span>ثبّت تمريني على جوالك ليفتح كتطبيق</span><button onclick="installApp()">تثبيت</button></div>';
+});
+window.addEventListener('appinstalled',()=>{ $('#installBox').innerHTML=''; });
+function installApp(){ if(!instEvt) return; instEvt.prompt(); instEvt=null; $('#installBox').innerHTML=''; }
 (async function init(){
   await load();
   renderHome();

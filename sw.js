@@ -1,5 +1,5 @@
-/* U/L Split — عامل الخدمة: يخلي التطبيق يفتح بدون إنترنت */
-const CACHE = 'ulsplit-v1';
+/* تمريني — عامل الخدمة: يخلي التطبيق يفتح بدون إنترنت */
+const CACHE = 'tamrini-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
